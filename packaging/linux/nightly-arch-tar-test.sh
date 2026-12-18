@@ -39,7 +39,7 @@ unset XDG_DATA_HOME WULFENITECAD_CONFIG_DIR
 expect() {
   expected="$1"
   shift
-  actual=$(PATH="$bin:$PATH" cadcraft-nightly "$@")
+  actual=$(PATH="$bin:$PATH" wulfenitecad-nightly "$@")
   if [[ "$actual" != "$expected" ]]; then
     printf 'expected:\n%s\nactual:\n%s\n' "$expected" "$actual" >&2
     exit 1
@@ -52,7 +52,7 @@ launch() {
   printf 'config=<>\n<--launch-profile>\n<nightly-v1>\n<--profile-root>\n<%s>\n<-->\n' "$profile"
   for file in "$@"; do printf '<%s>\n' "$file"; done
 }
-expect "$(launch "$HOME/.local/share/wulfenitecad-nightly" 'sample.dxf')" sample.dxf
+expect "$(launch "$HOME/.local/share/cadcraft-nightly" 'sample.dxf')" sample.dxf
 export XDG_DATA_HOME="$work/xdg with space"
 expect "$(launch "$XDG_DATA_HOME/cadcraft-nightly" 'drawing with spaces.dxf' '--other-name.dxf')" \
   'drawing with spaces.dxf' '--other-name.dxf'

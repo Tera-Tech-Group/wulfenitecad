@@ -12,27 +12,13 @@ This file describes how WulfeniteCAD is released.
 
 ## Release-ref nightly
 
-WulfeniteCAD's Windows, Linux and macOS nightly is documented in
-[`nightly-release-preparation.md`](nightly-release-preparation.md). `.github/workflows/nightly.yml`
-and `nightly-sign.yml` are enabled for **supervised manual runs only** by the reviewed release
-managers: there is no schedule, and there is no automatic transport yet — a run is dispatched by
-hand, and the completion step is manual too. No platform secret is granted to the producer. Stable `release.yml`, its triggers, environment and secrets are unchanged.
-
-The signer-owned files (`.github/workflows/nightly-sign.yml`,
-`.github/nightly-signing-policy.json`, `packaging/windows/sign.ps1`, the macOS nightly signing
-scripts `nightly-sign.sh`/`nightly-verify.sh`/`nightly-lib.sh`/`import-cert.sh` and their
-entitlements, `.github/nightly-linux-signing-key.asc`, and every transitive reusable pin) travel
-on the dedicated `nightly-signer` branch, which only fast-forwards to reviewed `main` commits, and
-are compared against the previous trusted release, not a manifest from `main`. Its trust closure is
-all of `.github/` and `packaging/`, including `packaging/env.sh`, which `import-cert.sh` sources with
-the Apple keys. Nightlies share the existing Windows signing identity with stable, so a
-suspected key compromise affects both channels: stop nightlies too, and have the identity's owner
-revoke/rotate it.
-
-The shared `craft-common-actions` signer admits WulfeniteCAD through its reviewed `nightly-apps.json`
-row at the pinned commit, and the app-side flavor must be in the built channel: a nightly binary
-is refused without `--launch-profile nightly-v1 --profile-root <dir>`, so every Launcher wrapper
-must pass them (see the preparation doc).
+This tree does not ship the ArtCraft nightly producer, signer, or signing policy
+(`.github/workflows/nightly.yml`, `nightly-sign.yml`, `nightly-dispatch.yml`,
+`.github/nightly-signing-policy.json`, `.github/nightly-linux-signing-key.asc`).
+Signed releases are the local `.github/workflows/release.yml`, which binds the
+`release` environment itself. `packaging/nightly-release-tests.py` locks that
+boundary. [`nightly-release-preparation.md`](nightly-release-preparation.md)
+describes the upstream flow and is not this repository's release path.
 
 ## Flatpak OCI images
 

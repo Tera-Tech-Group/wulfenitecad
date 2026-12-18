@@ -182,7 +182,7 @@ class Launcher(unittest.TestCase):
 
     def test_the_arch_launcher_starts_the_profile(self):
         (self.root / ".wulfenitecad-nightly").mkdir()
-        shutil.copy(self.real, self.root / ".wulfenitecad-nightly" / "cadcraft")
+        shutil.copy(self.real, self.root / ".wulfenitecad-nightly" / "wulfenitecad")
         installed = self.launcher("cadcraft-nightly", (LINUX / "nightly-arch-launch.sh").read_text(encoding="utf-8"))
         self.assert_starts_the_profile(installed)
         self.assert_starts_the_profile(installed, {"XDG_DATA_HOME": str(self.root / "xdg with space")})
@@ -195,7 +195,7 @@ class Launcher(unittest.TestCase):
     def test_the_appimage_apprun_starts_the_profile(self):
         appdir = self.root / "WulfeniteCAD.AppDir"
         (appdir / "usr/bin").mkdir(parents=True)
-        shutil.copy(self.real, appdir / "usr/bin" / "cadcraft")
+        shutil.copy(self.real, appdir / "usr/bin" / "wulfenitecad")
         apprun = self.launcher("AppRun", heredoc(LINUX / "package.sh", "APPRUN", "$APPDIR/usr/bin/wulfenitecad"))
         shutil.move(str(apprun), str(appdir / "AppRun"))
         self.assert_starts_the_profile(appdir / "AppRun")
