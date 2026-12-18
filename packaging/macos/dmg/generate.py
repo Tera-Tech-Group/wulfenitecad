@@ -19,7 +19,7 @@ import tempfile
 
 from ds_store import DSStore
 from mac_alias import Alias, TargetInfo, VolumeInfo
-from PIL import Image, ImageCms
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -30,14 +30,13 @@ TITLE_BAR = 32
 ICON_SIZE = 128
 PALETTE = 16  # colours in background.tiff
 ICONS = {"WulfeniteCAD.app": (326, 205), "Applications": (574, 205)}
-# A fixed date for the alias and the colour profile. Finder never matches it against the image
+# A fixed date for the alias. Finder never matches it against the image
 # (each build is a new volume): it finds the background by volume name and path.
 FIXED_DATE = datetime.datetime(2026, 10, 8, tzinfo=datetime.timezone.utc)
 
 
 def render(svg, width, out):
-    # The SVG's text is already outlined and no fonts are loaded, so every machine draws the
-    # same pixels.
+    # The SVG has no text and no fonts are loaded, so every machine draws the same pixels.
     subprocess.run(
         ["resvg", "--skip-system-fonts", "-w", str(width), svg, out],
         check=True,
@@ -49,16 +48,6 @@ def render(svg, width, out):
 def quantize(im):
     # No dithering: dither noise compresses badly and the artwork has flat fills.
     return im.quantize(PALETTE, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
-
-
-def srgb_profile():
-    # LittleCMS's built-in sRGB ("No copyright, use freely"), with its creation date fixed.
-    icc = bytearray(ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes())
-    d = FIXED_DATE
-    icc[24:36] = b"".join(v.to_bytes(2, "big") for v in (d.year, d.month, d.day, 0, 0, 0))
-    if icc[84:100] != bytes(16):
-        sys.exit("error: the sRGB profile has an ID; recompute it after fixing the date")
-    return bytes(icc)
 
 
 def write_tiff(svg, out):
@@ -77,7 +66,6 @@ def write_tiff(svg, out):
         append_images=[two],
         compression="tiff_adobe_deflate",  # brand-ok: Pillow's name for TIFF compression 8 (Deflate)
         dpi=(72, 72),
-        icc_profile=srgb_profile(),
     )
     with Image.open(out) as im:
         im.seek(1)

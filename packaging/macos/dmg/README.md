@@ -7,8 +7,8 @@ Finder scripting on CI, nothing extra installed in the signing job).
 
 | File | What |
 |---|---|
-| `background.svg` | Source of the background: the app icon (`assets/app-icon/wulfenitecad-1024.png`, linked, not copied) cropped as a cover on the WulfeniteCAD colour field (`#14a3c7`), Ink and Paper. Its text (Inter, JetBrains Mono) is outlined, so rendering it needs no fonts. No paper grain: noise doesn't compress, and this keeps `background.tiff` small. |
-| `background.tiff` | The background at 1x (660 × 400 px, 72 dpi) and 2x (1320 × 800 px, 144 dpi) in one HiDPI TIFF (16-colour palette, Deflate, sRGB). Goes to `.background/background.tiff`. |
+| `background.svg` | Source of the background: a `#BD550F` panel and a Paper (`#F2EEE6`) field, with the app icon (`assets/app-icon/wulfenitecad-1024.png`, linked, not copied) and the Norite wordmark. The SVG has no text and no font outlines. No paper grain: noise doesn't compress, and this keeps `background.tiff` small. |
+| `background.tiff` | The background at 1x (660 × 400 px, 72 dpi) and 2x (1320 × 800 px, 144 dpi) in one HiDPI TIFF (16-colour palette, Deflate, no colour profile). Goes to `.background/background.tiff`. |
 | `dmg-layout.DS_Store` | Finder's view settings for the volume: window size, icon size 128, WulfeniteCAD.app at (326, 205), `Applications` at (574, 205), and the background. Goes to `.DS_Store` in the image; named so it isn't mistaken for (or ignored like) a Finder-generated `.DS_Store`. |
 | `generate.py` | Writes `background.tiff` and `dmg-layout.DS_Store` from the SVG and the layout above. |
 
@@ -37,8 +37,8 @@ python3 packaging/macos/dmg/generate.py   # needs resvg on PATH
 
 Both outputs are byte-for-byte reproducible and carry nothing from the machine that ran it: the
 SVG renders without any fonts, and `dmg-layout.DS_Store` is written from scratch, its background
-alias holding only the volume name and `/.background/background.tiff`. If you add text to the SVG,
-outline it (`usvg` from resvg converts text to paths). The window is 660 × 432 with Finder's 32 pt
-title bar; the content area is 660 × 400.
+alias holding only the volume name and `/.background/background.tiff`. Do not add text by outlining
+a third-party font. The window is 660 × 432 with Finder's 32 pt title bar; the content area is
+660 × 400.
 
 This follows VectorCraft's `packaging/macos/dmg/` (storytold/vectorcraft#493).

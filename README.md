@@ -35,7 +35,7 @@
 </p>
 
 <p align="center">
-  <a href="#why-cadcraft">Why WulfeniteCAD</a> ·
+  <a href="#why-wulfenitecad">Why WulfeniteCAD</a> ·
   <a href="#what-works-today">What works today</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#drive-it-from-agents-mcp-and-the-cli">Agents, MCP and the CLI</a> ·
@@ -96,7 +96,7 @@ WulfeniteCAD requires Rust 1.95 or later.
 
 ```sh
 git clone https://github.com/Tera-Tech-Group/wulfenitecad
-cd cadcraft
+cd wulfenitecad
 cargo run --release -p cadcraft -- --sample       # opens the sample drawing
 ```
 
@@ -300,7 +300,7 @@ See [ROADMAP.md](ROADMAP.md) for the stage, measured parity and the estimate of 
 **Download WulfeniteCAD** from GitHub: the [latest release](https://github.com/Tera-Tech-Group/wulfenitecad/releases/latest) has every build listed below, and [all releases](https://github.com/Tera-Tech-Group/wulfenitecad/releases) has earlier versions and their notes. `<ver>` in the file names is the version number, and `SHA256SUMS.txt` lists a checksum for every file.
 
 > [!WARNING]
-> Download official WulfeniteCAD builds from the [Tera-Tech-Group/wulfenitecad releases](https://github.com/Tera-Tech-Group/wulfenitecad/releases). Verify that the repository owner is `storytold`. Before you run a download, check that its checksum matches the line for that file in the release's `SHA256SUMS.txt`:
+> Download official WulfeniteCAD builds from the [Tera-Tech-Group/wulfenitecad releases](https://github.com/Tera-Tech-Group/wulfenitecad/releases). Verify that the repository owner is `Tera-Tech-Group`. Before you run a download, check that its checksum matches the line for that file in the release's `SHA256SUMS.txt`:
 >
 > ```sh
 > shasum -a 256 wulfenitecad-<ver>-macos-universal.dmg     # macOS (on Linux: sha256sum FILE)
@@ -310,7 +310,7 @@ See [ROADMAP.md](ROADMAP.md) for the stage, measured parity and the estimate of 
 **With [Homebrew](https://brew.sh)** on macOS or Linux, which keeps them current with `brew upgrade`:
 
 ```sh
-brew install --cask cadcraft    # the app
+brew install --cask wulfenitecad    # the app
 brew install wulfenitecad-cli       # the command-line tool
 ```
 
@@ -409,17 +409,15 @@ WulfeniteCAD is based on [CADCraft](https://github.com/storytold/cadcraft) (MIT 
 ## License and credits
 
 WulfeniteCAD is dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
-It is based on CADCraft, copyright (c) 2026 ArtCraft Team and the CADCraft contributors.
-Required notices are in [NOTICE](NOTICE).
+It is based on [CADCraft](https://github.com/storytold/cadcraft) (MIT OR Apache-2.0). The upstream copyright and licence notices are in [NOTICE](NOTICE).
 
-Bundled fonts, icons, images and other assets keep their own open licenses; each one is listed
-with its author, source and license in [ATTRIBUTION.md](ATTRIBUTION.md).
+Each bundled font, icon, image and other asset is listed with its author, source and licence in [ATTRIBUTION.md](ATTRIBUTION.md).
 
 WulfeniteCAD's icons, its single-stroke drafting font, its hatch patterns and its linetypes are all
 original work, drawn or defined in code. The sample drawings are generated in code too.
 
-The Norite name, wordmark and logos in [`docs/brand/`](docs/brand/) are trademarks of Norite
-and are not covered by this license. They may be used only unmodified, and only as
+The Norite name, wordmark and logos in [`docs/brand/`](docs/brand/), and the WulfeniteCAD icon in [`assets/app-icon/`](assets/app-icon/), are trademarks of Norite
+and are not covered by the MIT or Apache-2.0 licence. They may be used only unmodified, and only as
 part of this repository and WulfeniteCAD, under [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt).
 Forks and modified versions must remove them.
 
