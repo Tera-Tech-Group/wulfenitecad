@@ -92,7 +92,7 @@ fn stretch_entity(e: &mut Entity, wins: &[StretchArea], d: Vec2) {
             // AutoCAD moves the ends inside the area and keeps the arc's height (bulge × chord / 2);
             // the centre alone moves nothing. An end stretched onto the other leaves the arc as it
             // was: AutoCAD collapses it into a zero-radius arc at that point (radius 6e-16, start
-            // 180°, end 0°), an object nothing can draw or pick, which CADCraft does not make.
+            // 180°, end 0°), an object nothing can draw or pick, which WulfeniteCAD does not make.
             let g = Arc::new(a.center.xy(), a.radius, a.start, a.end);
             let (s0, e0) = (g.start_point(), g.end_point());
             let (s_in, e_in) = (inside(s0), inside(e0));

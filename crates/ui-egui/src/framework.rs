@@ -1,12 +1,12 @@
-//! The craft-ui runtime, hosted from CADCraft's own eframe `App` (craft-libs docs/craft-framework.md, section 2.2).
-//! The desktop app calls [`install`] once, [`CadApp::before_input`] in `raw_input_hook` after CADCraft's own hook,
+//! The craft-ui runtime, hosted from WulfeniteCAD's own eframe `App` (craft-libs docs/craft-framework.md, section 2.2).
+//! The desktop app calls [`install`] once, [`CadApp::before_input`] in `raw_input_hook` after WulfeniteCAD's own hook,
 //! [`CadApp::close_path`] last in `logic`, and [`before_ui`] first in `ui`; the browser build and tests install with
-//! [`install_headless`]. The framework dialogs run on [`CadApp::framework_dialogs`] after CADCraft's own UI.
+//! [`install_headless`]. The framework dialogs run on [`CadApp::framework_dialogs`] after WulfeniteCAD's own UI.
 //!
-//! The runtime takes Escape, Tab and the clipboard events for the whole window unless one of CADCraft's own egui
+//! The runtime takes Escape, Tab and the clipboard events for the whole window unless one of WulfeniteCAD's own egui
 //! widgets has the keyboard. The window's Escape is read with [`escape_pressed`]; the drawing is declared to the
 //! runtime with [`host_canvas`], which keeps Enter, the arrows, the edit chords and the clipboard events in egui's
-//! input for the command line and CADCraft's shortcuts while nothing has the focus.
+//! input for the command line and WulfeniteCAD's shortcuts while nothing has the focus.
 
 use std::sync::{Arc, OnceLock};
 
@@ -32,14 +32,14 @@ use crate::options::INTERFACE_SCALES;
 #[cfg(not(target_arch = "wasm32"))]
 pub use craft_ui::shell::embed::before_ui;
 
-/// The override variable's prefix: `CADCRAFT_TITLEBAR`.
+/// The override variable's prefix: `WULFENITECAD_TITLEBAR`.
 #[cfg(not(target_arch = "wasm32"))]
-const PREFIX: craft_window::Prefix = craft_window::Prefix::new("CADCRAFT");
+const PREFIX: craft_window::Prefix = craft_window::Prefix::new("WULFENITECAD");
 
 /// The scripts of the interface languages, for the font stack.
 static SCRIPTS: I18nScripts = I18nScripts;
 
-/// The runtime's first font stack: egui's bundled faces and no installed system fonts. CADCraft's own definitions
+/// The runtime's first font stack: egui's bundled faces and no installed system fonts. WulfeniteCAD's own definitions
 /// ([`crate::theme::install_fonts`]) replace it in the first pass, before anything is drawn.
 fn ui_fonts() -> UiFonts<'static> {
     UiFonts::new(&SCRIPTS).system_fonts(SystemFonts::Off)
@@ -54,8 +54,8 @@ fn install_with(ctx: &egui::Context, shell: ShellInfo, windows: Arc<dyn WindowSy
 }
 
 /// Who draws the main window's frame, decided once before the window opens: on macOS the traffic lights sit over
-/// CADCraft's title row (a full-size content view with a hidden title), elsewhere the system draws the frame.
-/// `CADCRAFT_TITLEBAR=system` keeps the macOS title bar. `None` where the system decides alone.
+/// WulfeniteCAD's title row (a full-size content view with a hidden title), elsewhere the system draws the frame.
+/// `WULFENITECAD_TITLEBAR=system` keeps the macOS title bar. `None` where the system decides alone.
 #[cfg(not(target_arch = "wasm32"))]
 pub fn frame_decision(forced_x11: bool) -> Option<Decision> {
     use craft_host::target::Backend;
@@ -79,16 +79,16 @@ pub fn install_headless(ctx: &egui::Context) {
     }
 }
 
-/// Who CADCraft is to the framework's dock and dialogs (the update dialogs show its name and icon).
+/// Who WulfeniteCAD is to the framework's dock and dialogs (the update dialogs show its name and icon).
 pub(crate) fn host() -> Arc<Host> {
     Arc::new(
-        Host::builder(AppInfo { id: "cadcraft", name: "CADCraft", version: env!("CARGO_PKG_VERSION") })
-            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/ai.storyteller.cadcraft.png"))
+        Host::builder(AppInfo { id: "wulfenitecad", name: "WulfeniteCAD", version: env!("CARGO_PKG_VERSION") })
+            .icon_png(include_bytes!("../../../assets/app-icon/hicolor/128x128/apps/studio.norite.wulfenitecad.png"))
             .build(),
     )
 }
 
-/// Every function key is CADCraft's to assign (Tools ▸ Shortcuts records any of them), so the runtime's F6 and
+/// Every function key is WulfeniteCAD's to assign (Tools ▸ Shortcuts records any of them), so the runtime's F6 and
 /// Shift+F6 pane moves are unbound. Overrides are keyed by command id, which the command set gives.
 fn command_overrides() -> Arc<Overrides> {
     static OVERRIDES: OnceLock<Arc<Overrides>> = OnceLock::new();
@@ -135,9 +135,9 @@ impl CadApp {
         }
     }
 
-    /// The root values of this frame. CADCraft registers no commands with the runtime and lets it toggle no chrome, so
+    /// The root values of this frame. WulfeniteCAD registers no commands with the runtime and lets it toggle no chrome, so
     /// it acts only on the clipboard commands the output carries. The interface scale is the Options value: the runtime
-    /// is the one writer of egui's zoom factor. While one of CADCraft's own modals shows (Save Changes, the lossy-save
+    /// is the one writer of egui's zoom factor. While one of WulfeniteCAD's own modals shows (Save Changes, the lossy-save
     /// warning, Drawing Recovery, an egui modal), the runtime blocks the panels floated into windows of their own.
     fn frame_input(&mut self, ctx: &egui::Context, output: FrameOutput) -> FrameInput {
         self.queue_fired_edits(ctx, &output.fired);
@@ -182,13 +182,13 @@ impl CadApp {
         }
     }
 
-    /// The framework's part of `App::logic`, after CADCraft's own: the root window's close path. Unsaved drawings hold
+    /// The framework's part of `App::logic`, after WulfeniteCAD's own: the root window's close path. Unsaved drawings hold
     /// the window open while Save Changes asks about each ([`CadApp::request_quit`]); otherwise it closes.
     pub fn close_path(&mut self, ctx: &egui::Context) {
         embed::logic(ctx, || if self.request_quit() { CloseDecision::Hold } else { CloseDecision::Close });
     }
 
-    /// The framework dialogs open on [`CadApp::framework_dialogs`], once per pass after CADCraft's own UI.
+    /// The framework dialogs open on [`CadApp::framework_dialogs`], once per pass after WulfeniteCAD's own UI.
     pub(crate) fn run_framework_dialogs(&mut self, ui: &mut egui::Ui) {
         self.framework_dialogs.run(ui);
     }
@@ -201,7 +201,7 @@ pub(crate) fn drawing_id() -> egui::Id {
 
 /// Declares the drawing, drawn in this pass, as the window's document canvas. With nothing focused it is the window's
 /// key target: Enter, the arrows, Delete, the edit chords and the clipboard events stay in egui's input for the command
-/// line and CADCraft's shortcuts. Tab and Shift+Tab stop at the drawing; with `keeps_tab` the focused drawing keeps
+/// line and WulfeniteCAD's shortcuts. Tab and Shift+Tab stop at the drawing; with `keeps_tab` the focused drawing keeps
 /// them in egui's input, else they move on from it.
 pub(crate) fn host_canvas(ctx: &egui::Context, keeps_tab: bool) {
     const KEYS: KeyUse = KeyUse::CANVAS.with_edits(EditSet::ALL);
@@ -209,19 +209,19 @@ pub(crate) fn host_canvas(ctx: &egui::Context, keeps_tab: bool) {
     craft_ui::runtime::focus::host_canvas(ctx, drawing_id(), keys);
 }
 
-/// Whether a modal dialog, CADCraft's, egui's or the framework's, or an egui menu or popup is up. A framework menu holds
+/// Whether a modal dialog, WulfeniteCAD's, egui's or the framework's, or an egui menu or popup is up. A framework menu holds
 /// the focus in its own layer.
 pub(crate) fn overlay_open(app: &CadApp, ctx: &egui::Context) -> bool {
     crate::docking::native_input_blocked(app, ctx) || egui::Popup::is_any_open(ctx) || overlay::any_open(ctx, OpenFilter::Modal)
 }
 
-/// Whether a widget other than the drawing has the keyboard. The command line and CADCraft's shortcuts have it
+/// Whether a widget other than the drawing has the keyboard. The command line and WulfeniteCAD's shortcuts have it
 /// otherwise: with nothing focused, and while the drawing is the focused Tab stop.
 pub(crate) fn widget_has_keyboard(ctx: &egui::Context) -> bool {
     ctx.egui_wants_keyboard_input() && !ctx.memory(|memory| memory.has_focus(drawing_id()))
 }
 
-/// Whether Escape was pressed in this pass: from egui while one of CADCraft's own widgets or popups has the keyboard,
+/// Whether Escape was pressed in this pass: from egui while one of WulfeniteCAD's own widgets or popups has the keyboard,
 /// otherwise the window's cancel, which the runtime routes to no component. Leaves it for later readers.
 pub(crate) fn escape_pressed(ctx: &egui::Context) -> bool {
     ctx.input(|i| i.key_pressed(egui::Key::Escape)) || window_cancel_pending(ctx)
@@ -248,7 +248,7 @@ pub fn apply_frame(builder: egui::ViewportBuilder, frame: Option<&Decision>) -> 
     }
 }
 
-/// Whether CADCraft draws the title row: the frame is not the system's.
+/// Whether WulfeniteCAD draws the title row: the frame is not the system's.
 pub fn draws_title_row(frame: Option<&Decision>) -> bool {
     frame.is_some_and(|decision| !matches!(decision.frame, craft_window::policy::Frame::Native))
 }

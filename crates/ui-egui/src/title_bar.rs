@@ -24,7 +24,7 @@ pub struct TitleBar {
 impl TitleBar {
     /// The frames for both values of the setting, or `None` to leave the frame to the desktop, as before. Only where
     /// the desktop draws no frame (a Wayland compositor without server-side decorations: GNOME) or
-    /// `CADCRAFT_TITLEBAR` asks: the policy would also draw the app's buttons on desktops that frame their windows
+    /// `WULFENITECAD_TITLEBAR` asks: the policy would also draw the app's buttons on desktops that frame their windows
     /// (Windows, KDE), which is a decision for the whole suite rather than this setting.
     #[must_use]
     pub fn new(app: Decision, system: Decision, system_title_bar: bool) -> Option<Self> {
@@ -38,7 +38,7 @@ impl TitleBar {
         if self.applied { &self.system } else { &self.app }
     }
 
-    /// `Some(true)` when `CADCRAFT_TITLEBAR` forced the app's buttons, `Some(false)` the desktop's frame; the setting
+    /// `Some(true)` when `WULFENITECAD_TITLEBAR` forced the app's buttons, `Some(false)` the desktop's frame; the setting
     /// then changes nothing.
     fn forced(&self) -> Option<bool> {
         self.app.overridden
@@ -49,7 +49,7 @@ impl TitleBar {
 #[must_use]
 pub fn decide(forced_x11: bool, system_title_bar: bool) -> Option<TitleBar> {
     let backend = if forced_x11 { Backend::X11 } else { Backend::from_env() };
-    let decide = |pref| policy::decide_for(craft_window::Prefix::new("CADCRAFT"), backend, pref);
+    let decide = |pref| policy::decide_for(craft_window::Prefix::new("WULFENITECAD"), backend, pref);
     TitleBar::new(decide(TitleBarPref::Integrated), decide(TitleBarPref::System), system_title_bar)
 }
 
@@ -61,7 +61,7 @@ impl CadApp {
         self.title_bar = Some(title_bar);
     }
 
-    /// Whether Use system title bar changes anything here: the framework decides the frame and `CADCRAFT_TITLEBAR`
+    /// Whether Use system title bar changes anything here: the framework decides the frame and `WULFENITECAD_TITLEBAR`
     /// doesn't.
     pub(crate) fn system_title_bar_applies(&self) -> bool {
         self.title_bar.as_ref().is_some_and(|t| t.forced().is_none())
@@ -104,7 +104,7 @@ mod tests {
         framed.desktop.ssd = Some(true);
         assert!(TitleBar::new(framed.clone(), system.clone(), false).is_none(), "KDE and Sway draw their own frames");
         framed.overridden = Some(true);
-        assert!(TitleBar::new(framed, system, false).is_some(), "CADCRAFT_TITLEBAR=app asks anyway");
+        assert!(TitleBar::new(framed, system, false).is_some(), "WULFENITECAD_TITLEBAR=app asks anyway");
     }
 
     #[test]

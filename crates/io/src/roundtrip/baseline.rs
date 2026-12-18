@@ -176,15 +176,15 @@ impl Baseline {
 /// A panic is never accepted, whatever the baseline says.
 fn crashes(f: &FileReport, v: &mut Verdict) {
     if is_crash(&f.open_error) {
-        v.regressions.push(format!("{}: CADCraft panicked opening it", f.path));
+        v.regressions.push(format!("{}: WulfeniteCAD panicked opening it", f.path));
     }
     // The harness's own notes, from steps that do not stop a run: counting what was read, comparing it.
     for n in f.open_notes.iter().filter(|n| n.contains(PANIC_MARKS[0])) {
-        v.regressions.push(format!("{}: CADCraft panicked ({n})", f.path));
+        v.regressions.push(format!("{}: WulfeniteCAD panicked ({n})", f.path));
     }
     for r in &f.routes {
         if is_crash(&r.save_error) || is_crash(&r.reopen_error) {
-            v.regressions.push(format!("{} ({}): CADCraft panicked", f.path, r.route));
+            v.regressions.push(format!("{} ({}): WulfeniteCAD panicked", f.path, r.route));
         }
     }
 }

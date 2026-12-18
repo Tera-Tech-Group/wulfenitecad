@@ -133,7 +133,7 @@ fn a_save_does_not_give_a_structural_record_an_objects_handle() {
     assert!(r.entity(Handle::parse_hex(object).unwrap()).is_some(), "the file's object is gone");
 }
 
-/// A CADCraft-marked file with a handle-less block entity and an `ENTITIES` record that names
+/// A WulfeniteCAD-marked file with a handle-less block entity and an `ENTITIES` record that names
 /// the handle the reader would give it. The marker means the reader skips the handle pre-scan,
 /// so the two sections must still reserve against each other.
 fn marked_file_with_handle_less_block_entity() -> String {
@@ -167,7 +167,7 @@ fn a_marked_files_sections_reserve_handles_against_each_other() {
 
 /// A file whose BLOCKS holds a handle-less model-space entity and whose ENTITIES names the
 /// last handle below the reserved band and the first handle in it. With `marked` the file names
-/// CADCraft's own seed record, which narrows the reader's handle pre-scan to the entity sections.
+/// WulfeniteCAD's own seed record, which narrows the reader's handle pre-scan to the entity sections.
 fn file_with_reserved_band_entities(marked: bool) -> String {
     let below = format!("{:X}", cadcraft_doc::HANDLE_LIMIT - 1);
     let band = format!("{:X}", cadcraft_doc::HANDLE_LIMIT);
@@ -358,7 +358,7 @@ fn records_added_on_save_after_the_top_handle_take_free_handles() {
     assert!(r.entity(Handle::parse_hex(TOP).unwrap()).is_some(), "the file's line is gone");
 }
 
-/// [`top_line_with_kept_objects`] with an entity of a type CADCraft doesn't model at `handle`.
+/// [`top_line_with_kept_objects`] with an entity of a type WulfeniteCAD doesn't model at `handle`.
 fn top_line_kept_objects_and_unknown(handle: Handle) -> Drawing {
     let mut d = read(&top_line_with_kept_objects());
     let tags = vec![

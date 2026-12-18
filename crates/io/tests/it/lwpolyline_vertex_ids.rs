@@ -1,6 +1,6 @@
 //! A lightweight polyline keeps its vertex identifiers (LWPOLYLINE group 91 after a vertex, DXF
 //! 2010 and later) through a save while its vertices are where they were read.
-//! Geometric constraints name a polyline's segments by these identifiers. CADCraft's polyline has
+//! Geometric constraints name a polyline's segments by these identifiers. WulfeniteCAD's polyline has
 //! none, so every save wrote the polyline without them, and what the constraints name was gone.
 //!
 //! The DWG is written here with acadrust, the identifiers out of order and the first vertex not

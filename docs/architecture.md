@@ -1,8 +1,8 @@
-# CADCraft architecture
+# WulfeniteCAD architecture
 
 > **Last reviewed:** 2026-10-10 · **Last updated:** 2026-10-18 · **Change:** minor (DXF/DWG save-version documentation corrected) · **Target:** Autodesk AutoCAD 2027
 
-How CADCraft is built today. This describes the code on `main`, not plans; plans live in
+How WulfeniteCAD is built today. This describes the code on `main`, not plans; plans live in
 [roadmap.md](roadmap.md). Agents: the rules that keep this shape (layering, never-crash,
 everything-is-a-command, clean-room) are in [AGENTS.md](../AGENTS.md).
 
@@ -19,13 +19,13 @@ About 57,000 lines of Rust in 12 library crates, 3 apps and `xtask` (counted 202
 | L2 | `fonts` | 2,062 | Our single-stroke drafting font, TrueType/OpenType/`.ttc` outlines through `skrifa`, TEXT and MTEXT layout and formatting codes, per-character fallback and FONTALT |
 | L2 | `render` | 3,300 | Display lists (polylines, triangles, points tagged with entity handles): linetypes, hatches, gradients, text, block expansion, dimension geometry, paper-space clipping; CPU rasteriser (`tiny-skia`) for PNG, plot preview and tests |
 | L2 | `constraints` | 2,504 | Own parametric solver: damped Gauss–Newton / Levenberg–Marquardt (`lm.rs`), 12 geometric and the dimensional constraints, expressions and parameters, AutoConstrain inference |
-| L3 | `io` | 5,124 | DXF ⇄ document mapping (`dxf_read.rs`, `dxf_write.rs`, CADCraft xdata in `dxf_ext.rs`), PDF plotting, SVG and PNG export |
+| L3 | `io` | 5,124 | DXF ⇄ document mapping (`dxf_read.rs`, `dxf_write.rs`, WulfeniteCAD xdata in `dxf_ext.rs`), PDF plotting, SVG and PNG export |
 | L3 | `craft-dwg` | shared | DWG through the shared byte bridge: `acadrust` (MPL-2.0, unmodified) converts DWG ⇄ DXF bytes; the app keeps process isolation and maps DXF into its document model. Native only |
 | L4 | `engine` | 25,090 | `Session`, the command registry (`cmd/*`), command-line parser and prompt machines, object snaps and polar/ortho (`snap.rs`), selection (`select.rs`), grips (`grips.rs`), associativity (`assoc.rs`), system variables, units, undo, R-tree spatial index (`spatial.rs`) |
 | L5 | `ui-egui` | 9,849 | The swappable egui front end: GPU canvas (`gpu.rs`, wgpu), menus and shortcuts (`menus.rs`), command line, palettes, Layer Properties Manager and other dialogs, ViewCube, icons drawn in code, themes, the interface string catalog (`i18n/`, English, Ukrainian and German), JSON control channel (`control.rs`) |
 | L5 | `mcp` | 559 | MCP server (JSON-RPC 2.0 over stdio) on a headless session or bridged to a running app |
 | app | `cadcraft` | 1,102 | Desktop app (eframe/wgpu; DirectX 12 by default on Windows) |
-| app | `cadcraft-cli` | 823 | `info`, `convert`, `run` (scripts), `commands`, `sample`, `mcp` |
+| app | `wulfenitecad-cli` | 823 | `info`, `convert`, `run` (scripts), `commands`, `sample`, `mcp` |
 | app | `cadcraft-web` | 88 | WASM build of the same UI (no DWG) |
 | tool | `xtask` | 1,064 | `ci`, `layers`, `assets`, `wasm`, `parity`, `version`, `stats`, icon generation |
 
@@ -76,7 +76,7 @@ supported versions, mapping older files to 2000 and newer files to 2018 (missing
 codes also default to 2018). DWG is converted to DXF in memory by shared `craft-dwg` and read through
 the same path; saving DWG converts an internal R2000 DXF to the chosen DWG version, not
 necessarily R2000. DWG defaults to at least 2004 to retain true colours, transparency, table
-styles and gradients; an explicit save version can still request 2000. CADCraft-only data
+styles and gradients; an explicit save version can still request 2000. WulfeniteCAD-only data
 (constraints, associativity details, table flags) travels in xdata under our own application
 name. Detail and gaps: [file-format-parity.md](file-format-parity.md).
 
@@ -84,9 +84,9 @@ name. Detail and gaps: [file-format-parity.md](file-format-parity.md).
 
 - **Control channel:** `cadcraft --control PORT` accepts JSON lines (`cmdline.input`,
   `engine.execute`, `ui.screenshot`, `ui.render` …); see [control-protocol.md](control-protocol.md).
-- **MCP:** `cadcraft-cli mcp` (headless) or `--connect HOST:PORT` (drive the running app); see
+- **MCP:** `wulfenitecad-cli mcp` (headless) or `--connect HOST:PORT` (drive the running app); see
   [mcp.md](mcp.md).
-- **CLI:** `cadcraft-cli run --script … --export out.png` for headless batch work. A reader that
+- **CLI:** `wulfenitecad-cli run --script … --export out.png` for headless batch work. A reader that
   closes stdout early (`… | head`) drops the rest of the output but keeps the work — later
   commands, `--save`, `--export` — and the exit status still reports failures; another stdout
   write error is reported and makes it 1.

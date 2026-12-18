@@ -57,7 +57,7 @@ fn system_printers_are_devices_and_plot_prints_on_them() {
     let mut s = session();
     let r = s.execute("plottermanager", &json!({})).unwrap();
     let names: Vec<&str> = r["devices"].as_array().unwrap().iter().map(|d| d["name"].as_str().unwrap()).collect();
-    assert_eq!(names, ["CADCraft PDF", "CADCraft PNG", "CADCraft SVG", "Office_T120"]);
+    assert_eq!(names, ["WulfeniteCAD PDF", "WulfeniteCAD PNG", "WulfeniteCAD SVG", "Office_T120"]);
 
     let r = s.execute("plot", &json!({ "layout": "Model", "device": "office_t120", "paper": "Roll 24 in", "copies": 2 })).unwrap();
     assert_eq!(r["job"], "Office_T120-7");
@@ -85,7 +85,7 @@ fn system_printers_are_devices_and_plot_prints_on_them() {
     // device write their file.
     let r = s.execute("exportpdf", &json!({ "layout": "Model", "printer": "Office_T120" })).unwrap();
     assert!(r.get("data").is_some() && r.get("job").is_none());
-    let r = s.execute("plot", &json!({ "layout": "Model", "device": "CADCraft PDF", "printer": "Office_T120" })).unwrap();
+    let r = s.execute("plot", &json!({ "layout": "Model", "device": "WulfeniteCAD PDF", "printer": "Office_T120" })).unwrap();
     assert!(r.get("job").is_none(), "{r}");
     assert!(JOBS.lock().unwrap().is_empty());
 
@@ -109,7 +109,7 @@ fn a_layout_sheet_prints_on_the_printers_paper_of_its_size() {
     let _serial = SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut s = session();
     // The layout's sheet named as the PDF plotter names it, not as the printer does.
-    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CADCraft PDF", "paper": "A4" })).unwrap();
+    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "WulfeniteCAD PDF", "paper": "A4" })).unwrap();
     let named = s.doc().unwrap().layout("Layout1").unwrap().page.paper.clone();
     assert_ne!(named, "A4", "the test needs a sheet named otherwise than the printer's paper");
     let r = s.execute("plot", &json!({ "layout": "Layout1", "device": "Office_T120" })).unwrap();
@@ -154,7 +154,7 @@ fn only_a_printer_named_for_the_plot_prints() {
 fn the_printer_paper_follows_the_sheet_plotted() {
     let _serial = SERIAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let mut s = session();
-    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "CADCraft PDF", "paper": "A4" })).unwrap();
+    s.execute("pagesetup", &json!({ "layout": "Layout1", "device": "WulfeniteCAD PDF", "paper": "A4" })).unwrap();
     // The one sheet `layouts` names, whatever tab is showing (Model here), not the printer's default.
     s.execute("plot", &json!({ "layouts": ["Layout1"], "device": "Office_T120" })).unwrap();
     assert_eq!(JOBS.lock().unwrap().pop().unwrap().1, "A4");

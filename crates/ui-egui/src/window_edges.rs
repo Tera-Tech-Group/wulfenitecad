@@ -1,6 +1,6 @@
 //! Resize edges for the framework's integrated frame ([`crate::title_bar`]: GNOME on Wayland, where the desktop draws
 //! no frame). The framework gives the window buttons and the move band, but only a window built from its own shell
-//! gets its resize grips; CADCraft hosts its own egui UI, so thin zones along the window's edges start the desktop's
+//! gets its resize grips; WulfeniteCAD hosts its own egui UI, so thin zones along the window's edges start the desktop's
 //! resize here. The resize goes through the framework (`WindowAction::StartResize`), which gives the button release
 //! back after the desktop's grab.
 

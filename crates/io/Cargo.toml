@@ -1,6 +1,6 @@
 [package]
 name = "cadcraft-io"
-description = "CADCraft file formats: DXF/DWG, SVG and PDF import, SVG/PNG/PDF export"
+description = "WulfeniteCAD file formats: DXF/DWG, SVG and PDF import, SVG/PNG/PDF export"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -28,7 +28,7 @@ fn page(content: &str) -> Vec<u8> {
 }
 
 fn cli(args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_cadcraft-cli")).args(args).output().unwrap()
+    Command::new(env!("CARGO_BIN_EXE_wulfenitecad-cli")).args(args).output().unwrap()
 }
 
 /// A fresh scratch directory that is removed on drop, also when an assertion fails.

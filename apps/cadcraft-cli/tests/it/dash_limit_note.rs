@@ -5,7 +5,7 @@
 use std::process::{Command, Output};
 
 fn cli(args: &[&str]) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_cadcraft-cli")).args(args).output().unwrap()
+    Command::new(env!("CARGO_BIN_EXE_wulfenitecad-cli")).args(args).output().unwrap()
 }
 
 /// A DXF of one line `periods` DASHED (0.5, -0.25) periods long.
@@ -126,7 +126,7 @@ fn image_commands_warn_about_dashed_runs_drawn_continuous() {
         for c in &cmds {
             args.extend(["--cmd".to_string(), c.clone()]);
         }
-        let run = Command::new(env!("CARGO_BIN_EXE_cadcraft-cli")).args(&args).output().unwrap();
+        let run = Command::new(env!("CARGO_BIN_EXE_wulfenitecad-cli")).args(&args).output().unwrap();
         assert!(run.status.success(), "{:?}: {}", run.status, String::from_utf8_lossy(&run.stderr));
         let results: Vec<serde_json::Value> = String::from_utf8_lossy(&run.stdout).lines().map(|l| serde_json::from_str(l).unwrap()).collect();
         assert_eq!(results.len(), cmds.len(), "{results:?}");

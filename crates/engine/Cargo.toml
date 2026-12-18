@@ -1,6 +1,6 @@
 [package]
 name = "cadcraft-engine"
-description = "CADCraft engine: sessions, commands, the command line and prompts, snaps, selection, undo"
+description = "WulfeniteCAD engine: sessions, commands, the command line and prompts, snaps, selection, undo"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -20,7 +20,7 @@ cadcraft-constraints = { workspace = true }
 cadcraft-fonts = { workspace = true }
 cadcraft-render = { workspace = true }
 craft-docpath = { workspace = true }
-# The agent settings (Options › AI Agents) the app and `cadcraft-cli mcp` share.
+# The agent settings (Options › AI Agents) the app and `wulfenitecad-cli mcp` share.
 craft-control = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

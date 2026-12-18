@@ -22,8 +22,8 @@ File access still follows the CLI/MCP automation roots.
 To convert the first page into a new drawing from a terminal:
 
 ```sh
-cadcraft-cli convert plan.pdf plan.dxf
-cadcraft-cli convert plan.pdf plan.dwg
+wulfenitecad-cli convert plan.pdf plan.dxf
+wulfenitecad-cli convert plan.pdf plan.dwg
 ```
 
 For another page, create a drawing, run `pdfimport` with its page number, then export it.
@@ -60,6 +60,6 @@ The engine command is independent of the GUI and imports a page as one undoable 
 Input bytes, pages, entities, vertices and text are bounded. A truncated interpreter result
 fails the import rather than claiming a complete conversion.
 
-This adapts the existing CADCraft work in [PR #2787](https://github.com/storytold/cadcraft/pull/2787),
+This adapts the existing WulfeniteCAD work in [PR #2787](https://github.com/Tera-Tech-Group/wulfenitecad/pull/2787),
 commit `ec17f63f189d1dccf91357701f9bba243ca88dd5`. Attribution and dependency asset notices
 are recorded in `ATTRIBUTION.md` and `NOTICE`.

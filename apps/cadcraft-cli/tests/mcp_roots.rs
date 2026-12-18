@@ -1,4 +1,4 @@
-//! `cadcraft-cli mcp --automation-read-root <dir> --automation-write-root <dir>` (#1472): through
+//! `wulfenitecad-cli mcp --automation-read-root <dir> --automation-write-root <dir>` (#1472): through
 //! the MCP protocol, files open only from inside the read root and are saved, exported, plotted and
 //! rendered only inside the write root; `..` and links that leave a root are refused, and nothing is
 //! written outside. Without roots nothing changes.
@@ -69,7 +69,7 @@ struct Tool {
     text: String,
 }
 
-/// Run `cadcraft-cli mcp` with `args`, initialise, then make each call in order.
+/// Run `wulfenitecad-cli mcp` with `args`, initialise, then make each call in order.
 fn run(args: &[&str], calls: &[(&str, Value)]) -> (Output, Vec<Tool>) {
     run_env(args, calls, &[])
 }
@@ -82,7 +82,7 @@ fn run_env(args: &[&str], calls: &[(&str, Value)], env: &[(&str, &str)]) -> (Out
         input.push_str(&req.to_string());
         input.push('\n');
     }
-    let mut child = Command::new(env!("CARGO_BIN_EXE_cadcraft-cli"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_wulfenitecad-cli"))
         .arg("mcp")
         .args(args)
         .envs(env.iter().copied())
@@ -90,11 +90,11 @@ fn run_env(args: &[&str], calls: &[(&str, Value)], env: &[(&str, &str)]) -> (Out
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
-        .expect("spawn cadcraft-cli");
+        .expect("spawn wulfenitecad-cli");
     if let Some(mut stdin) = child.stdin.take() {
         stdin.write_all(input.as_bytes()).unwrap();
     }
-    let out = child.wait_with_output().expect("wait for cadcraft-cli");
+    let out = child.wait_with_output().expect("wait for wulfenitecad-cli");
     let replies: Vec<Value> = String::from_utf8_lossy(&out.stdout).lines().filter_map(|l| serde_json::from_str(l).ok()).collect();
     let tools = calls
         .iter()
@@ -256,7 +256,7 @@ fn plotter_settings_outside_the_roots_are_refused() {
             ("execute", json!({"command": "plottermanager", "params": {"action": "load", "text": text, "name": "Leaked Copy"}})),
             ("execute", json!({"command": "plottermanager", "params": {"action": "delete", "name": "Office"}})),
         ],
-        &[("CADCRAFT_CONFIG_DIR", &s(&config))],
+        &[("WULFENITECAD_CONFIG_DIR", &s(&config))],
     );
     assert!(out.status.success(), "stderr: {}", String::from_utf8_lossy(&out.stderr));
     refused(&t[0], "outside the read root (or the write root)");
@@ -351,18 +351,18 @@ fn missing_roots_and_roots_with_connect_fail_at_startup() {
     let base = folders("bad-roots");
     let input = format!("{INIT}\n");
     let start = |args: &[&str]| {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_cadcraft-cli"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_wulfenitecad-cli"))
             .arg("mcp")
             .args(args)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()
-            .expect("spawn cadcraft-cli");
+            .expect("spawn wulfenitecad-cli");
         if let Some(mut stdin) = child.stdin.take() {
             let _ = stdin.write_all(input.as_bytes());
         }
-        child.wait_with_output().expect("wait for cadcraft-cli")
+        child.wait_with_output().expect("wait for wulfenitecad-cli")
     };
     let out = start(&["--automation-read-root", &s(&base.join("nope"))]);
     assert!(!out.status.success() && out.stdout.is_empty());

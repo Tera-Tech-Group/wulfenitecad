@@ -1,4 +1,4 @@
-//! Bridge the shared bounded container reader into CADCraft's font and glyph cache.
+//! Bridge the shared bounded container reader into WulfeniteCAD's font and glyph cache.
 
 use super::{ShxError, ShxFont};
 pub(super) use craft_shx::parse::MAX_FILE_BYTES;

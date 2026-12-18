@@ -29,7 +29,7 @@ mod tests {
     }
 
     fn absolute() -> &'static str {
-        if cfg!(windows) { r"C:\NightlyData\profiles\cadcraft" } else { "/nightly-data/profiles/cadcraft" }
+        if cfg!(windows) { r"C:\NightlyData\profiles\cadcraft" } else { "/nightly-data/profiles/wulfenitecad" }
     }
 
     #[test]

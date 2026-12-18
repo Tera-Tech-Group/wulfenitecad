@@ -30,7 +30,7 @@ impl Drop for Dir {
     }
 }
 
-/// One `cadcraft-cli run`: a fresh profile, an optional drawing to open, and the steps to run.
+/// One `wulfenitecad-cli run`: a fresh profile, an optional drawing to open, and the steps to run.
 struct Run {
     args: Vec<String>,
 }
@@ -62,7 +62,7 @@ impl Run {
     }
 
     fn output(&self) -> Output {
-        Command::new(env!("CARGO_BIN_EXE_cadcraft-cli")).args(&self.args).output().expect("run cadcraft-cli")
+        Command::new(env!("CARGO_BIN_EXE_wulfenitecad-cli")).args(&self.args).output().expect("run wulfenitecad-cli")
     }
 
     /// Run it: the value each `lisp` step returned, in order (commands' own results are left out).

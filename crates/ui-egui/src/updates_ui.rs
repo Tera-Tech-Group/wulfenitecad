@@ -58,7 +58,7 @@ pub fn tick(app: &mut CadApp, ctx: &egui::Context) {
     }
     rt.updater.tick(ctx);
     let outcome = match rt.updater.status() {
-        Status::UpToDate => Some(crate::tl!("CADCraft is up to date.")),
+        Status::UpToDate => Some(crate::tl!("WulfeniteCAD is up to date.")),
         Status::Failed(_) => Some(crate::tl!("Could not check for updates.")),
         _ => None,
     };
@@ -98,7 +98,7 @@ pub fn show(app: &mut CadApp, ctx: &egui::Context) {
         Some(DialogResult::Ok(CheckChoice::Update)) => {
             app.updates_rt.updater.request_install(true);
         }
-        Some(DialogResult::Ok(CheckChoice::Download)) => ctx.open_url(egui::OpenUrl::new_tab(crate::UPDATE_APP.releases_url())),
+        Some(DialogResult::Ok(CheckChoice::Download)) => ctx.open_url(egui::OpenUrl::new_tab(crate::RELEASES_PAGE)),
         // Close, Esc and the close box dismiss the outcome it showed.
         Some(_) => app.updates_rt.updater.dismiss_status(),
         None => {}
@@ -176,7 +176,7 @@ mod tests {
         let release = craft_update::Release {
             tag: "v99.0.0".into(),
             version: None,
-            name: "CADCraft v99.0.0".into(),
+            name: "WulfeniteCAD v99.0.0".into(),
             published_at: None,
             html_url: String::new(),
             notes: String::new(),

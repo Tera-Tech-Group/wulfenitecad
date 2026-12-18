@@ -430,7 +430,7 @@ pub(super) fn place_blocks(
             continue;
         }
         // Generated geometry we rebuild on save: table blocks, and standard arrowhead blocks
-        // nothing inserts whose content is the one CADCraft writes. An arrowhead block with other
+        // nothing inserts whose content is the one WulfeniteCAD writes. An arrowhead block with other
         // content (AutoCAD's `_Dot`, a user's redefinition) is kept, so dimensions keep it.
         let generated_arrow = || {
             let own: Vec<&Entity> = ents.iter().map(|(_, _, e)| e).collect();

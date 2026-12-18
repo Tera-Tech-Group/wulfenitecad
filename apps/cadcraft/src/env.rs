@@ -1,6 +1,6 @@
 //! The `CADCRAFT_*` variables of the desktop app, read once at startup into [`Env`] and passed on
 //! from there; no library crate reads them. `--help` lists them from [`VARS`]. `--control`'s
-//! fallback, `CADCRAFT_CONTROL_PORT`, is clap's (see `launch_args`).
+//! fallback, `WULFENITECAD_CONTROL_PORT`, is clap's (see `launch_args`).
 
 use std::ffi::OsString;
 use std::fmt::Write as _;
@@ -8,15 +8,15 @@ use std::path::PathBuf;
 
 use cadcraft_ui_egui::switch::Switch;
 
-const CONFIG_DIR: &str = "CADCRAFT_CONFIG_DIR";
-const LOCALE: &str = "CADCRAFT_LOCALE";
-const VSYNC: &str = "CADCRAFT_VSYNC";
-const STENCIL: &str = "CADCRAFT_STENCIL";
-const X11: &str = "CADCRAFT_X11";
-const NO_NATIVE_MENU: &str = "CADCRAFT_NO_NATIVE_MENU";
-const SYSTEM_CURSOR: &str = "CADCRAFT_SYSTEM_CURSOR";
-const FONTALT: &str = "CADCRAFT_FONTALT";
-const FONTFALLBACK: &str = "CADCRAFT_FONTFALLBACK";
+const CONFIG_DIR: &str = "WULFENITECAD_CONFIG_DIR";
+const LOCALE: &str = "WULFENITECAD_LOCALE";
+const VSYNC: &str = "WULFENITECAD_VSYNC";
+const STENCIL: &str = "WULFENITECAD_STENCIL";
+const X11: &str = "WULFENITECAD_X11";
+const NO_NATIVE_MENU: &str = "WULFENITECAD_NO_NATIVE_MENU";
+const SYSTEM_CURSOR: &str = "WULFENITECAD_SYSTEM_CURSOR";
+const FONTALT: &str = "WULFENITECAD_FONTALT";
+const FONTFALLBACK: &str = "WULFENITECAD_FONTFALLBACK";
 
 /// Every variable [`Env`] reads, with its `--help` line.
 pub(crate) const VARS: &[(&str, &str)] = &[
@@ -35,12 +35,12 @@ pub(crate) const VARS: &[(&str, &str)] = &[
 ];
 
 /// The process environment, read once at startup. A blank variable counts as unset, except
-/// `CADCRAFT_CONFIG_DIR`.
+/// `WULFENITECAD_CONFIG_DIR`.
 #[derive(Debug, PartialEq)]
 pub(crate) struct Env {
     /// Portable eframe storage file, kept with the other settings instead of the user profile.
     pub(crate) portable_storage_file: Option<PathBuf>,
-    /// The settings folder (logs, autosave, workspace, plotters): `CADCRAFT_CONFIG_DIR`; else, when
+    /// The settings folder (logs, autosave, workspace, plotters): `WULFENITECAD_CONFIG_DIR`; else, when
     /// that is unset, the portable directory or the platform's (`cadcraft_engine::settings_dir::platform`). `None`: no
     /// folder, because the variable is empty or blank (the way to run without one) or the
     /// platform has none.
@@ -164,9 +164,9 @@ mod tests {
         std::fs::create_dir_all(&exe).unwrap();
         std::fs::write(exe.join("portable.txt"), "").unwrap();
         let vars = Env::from_vars_and_exe(env(&[("APPDATA", "/profile")]), Some(&exe));
-        assert_eq!(vars.config_dir, Some(exe.join("CADCraftData")));
+        assert_eq!(vars.config_dir, Some(exe.join("WulfeniteCADData")));
         let storage_file = vars.portable_storage_file.unwrap();
-        assert_eq!(storage_file, exe.join("CADCraftData").join("app.ron"));
+        assert_eq!(storage_file, exe.join("WulfeniteCADData").join("app.ron"));
         assert_eq!(storage_file.parent(), vars.config_dir.as_deref());
         std::fs::write(&storage_file, r#"{"window":"saved window state"}"#).unwrap();
         let restarted = Env::from_vars_and_exe(env(&[("APPDATA", "/profile")]), Some(&exe));
@@ -184,7 +184,7 @@ mod tests {
             let vars = Env::from_vars_and_exe(env(&[(CONFIG_DIR, value)]), Some(&exe));
             assert_eq!(vars.config_dir, (!value.trim().is_empty()).then(|| PathBuf::from(value)));
             assert_eq!(vars.portable_storage_file, None);
-            assert!(!exe.join("CADCraftData").exists());
+            assert!(!exe.join("WulfeniteCADData").exists());
         }
         std::fs::remove_dir_all(exe).unwrap();
     }
@@ -200,7 +200,7 @@ mod tests {
             asked.borrow_mut().push(k.to_owned());
             None
         });
-        let ours: Vec<String> = asked.into_inner().into_iter().filter(|k| k.starts_with("CADCRAFT_")).collect();
+        let ours: Vec<String> = asked.into_inner().into_iter().filter(|k| k.starts_with("WULFENITECAD_")).collect();
         let help = help();
         let unset = Env::from_vars(|_| None);
         for k in &ours {
@@ -264,5 +264,44 @@ mod tests {
             let vars = [platform.as_slice(), &[(CONFIG_DIR, blank)]].concat();
             assert_eq!(Env::from_vars(env(&vars)).config_dir, None, "{blank:?} means no settings folder, not the platform's");
         }
+    }
+
+    /// CADCraft's settings variable and folders are a different product. Setting them must not
+    /// choose this app's folder, and this resolution must not create or rewrite those files.
+    #[test]
+    fn cadcraft_config_dir_and_cadcraft_folders_are_ignored() {
+        let root = std::env::temp_dir().join(format!("wulfenite-isolation-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let upstream = root.join("cadcraft");
+        let sentinel = root.join("sentinel");
+        std::fs::create_dir_all(&upstream).unwrap();
+        std::fs::create_dir_all(&sentinel).unwrap();
+        std::fs::write(upstream.join("app.ron"), b"CADCRAFT_SENTINEL").unwrap();
+        std::fs::write(sentinel.join("app.ron"), b"CADCRAFT_ENV_SENTINEL").unwrap();
+        let upstream_before = std::fs::read(upstream.join("app.ron")).unwrap();
+        let sentinel_before = std::fs::read(sentinel.join("app.ron")).unwrap();
+
+        let xdg = root.join("config");
+        std::fs::create_dir_all(&xdg).unwrap();
+        let vars = Env::from_vars(env(&[
+            ("CADCRAFT_CONFIG_DIR", sentinel.to_str().unwrap()),
+            ("XDG_CONFIG_HOME", xdg.to_str().unwrap()),
+            ("HOME", "/home/ignored"),
+            ("APPDATA", root.join("AppData").to_str().unwrap()),
+        ]));
+        let ours = cadcraft_engine::settings_dir::platform(env(&[
+            ("XDG_CONFIG_HOME", xdg.to_str().unwrap()),
+            ("HOME", "/home/ignored"),
+            ("APPDATA", root.join("AppData").to_str().unwrap()),
+        ]));
+        assert_eq!(vars.config_dir, ours);
+        let chosen = vars.config_dir.unwrap();
+        assert!(chosen.ends_with("wulfenitecad") || chosen.ends_with("WulfeniteCAD"), "{chosen:?}");
+        assert!(!chosen.starts_with(&sentinel) && chosen != sentinel, "{chosen:?}");
+        assert!(!chosen.starts_with(&upstream) && chosen != upstream, "{chosen:?}");
+        assert_eq!(std::fs::read(upstream.join("app.ron")).unwrap(), upstream_before);
+        assert_eq!(std::fs::read(sentinel.join("app.ron")).unwrap(), sentinel_before);
+        assert!(!chosen.exists(), "resolving a folder must not create the CADCraft or WulfeniteCAD directories");
+        std::fs::remove_dir_all(&root).unwrap();
     }
 }

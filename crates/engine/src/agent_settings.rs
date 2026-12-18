@@ -1,6 +1,6 @@
-//! The agent settings of Options › AI Agents, shared by the app and `cadcraft-cli mcp`: the
+//! The agent settings of Options › AI Agents, shared by the app and `wulfenitecad-cli mcp`: the
 //! control port agents connect on, the folders they may open from and save to, and what the CLI
-//! does while CADCraft is closed. They are kept in [`FILE`] in the settings folder, beside the
+//! does while WulfeniteCAD is closed. They are kept in [`FILE`] in the settings folder, beside the
 //! connection file the app publishes for agents, so the CLI reads them without the app.
 //!
 //! Only the person changes them, in the Options dialog: the OPTIONS JSON form has no such keys,

@@ -1,9 +1,9 @@
 //! macOS open-documents and quit Apple events (#158).
 //!
-//! A Finder double-click, Open With, a drop on the Dock icon and `open -a CADCraft plan.dxf` don't
+//! A Finder double-click, Open With, a drop on the Dock icon and `open -a WulfeniteCAD plan.dxf` don't
 //! put the path in argv: LaunchServices sends the running (or just-launched) app a
 //! `kAEOpenDocuments` ('odoc') Apple event. winit 0.30 doesn't handle it and owns the
-//! `NSApplicationDelegate`, so AppKit answered "CADCraft cannot open files in the Drawing Exchange
+//! `NSApplicationDelegate`, so AppKit answered "WulfeniteCAD cannot open files in the Drawing Exchange
 //! Format format". Handling it ourselves needs Objective-C class declarations, i.e. `unsafe`, which
 //! this workspace forbids. The pinned `fmv-macos-events` crate wraps exactly that, an
 //! `NSAppleEventManager` handler registered before Finder's

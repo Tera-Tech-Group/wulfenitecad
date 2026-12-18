@@ -1,6 +1,6 @@
 //! OPTIONS: the user's preferences, in one dialog and one JSON form.
 //!
-//! Typed (OPTIONS, OP), chosen from Tools ▸ Options… or, on macOS, CADCraft ▸ Settings… (⌘,),
+//! Typed (OPTIONS, OP), chosen from Tools ▸ Options… or, on macOS, WulfeniteCAD ▸ Settings… (⌘,),
 //! OPTIONS opens the Options dialog ([`dialog`]). A JSON call never opens it: `options {}` reports
 //! every preference and `options {"PICKBOX": 5, "modelBackground": "#ffffff"}` changes some (all
 //! or nothing; `"reset": true` restores the defaults first). Upper-case names are the engine's
@@ -174,7 +174,7 @@ impl Default for UiOptions {
             right_click_edit: IdleClick::Menu,
             right_click_command: CommandClick::Menu,
             interface_scale: 1.0,
-            check_updates_at_start: true,
+            check_updates_at_start: false,
         }
     }
 }

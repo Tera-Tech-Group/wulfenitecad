@@ -1,6 +1,6 @@
-# CADCraft Czech interface catalog — original translations by @Losminek (AI-assisted).
+# WulfeniteCAD Czech interface catalog — original translations by @Losminek (AI-assisted).
 # SPDX-License-Identifier: MIT OR Apache-2.0
-# Written from the meaning of CADCraft English strings; no proprietary translations copied.
+# Written from the meaning of WulfeniteCAD English strings; no proprietary translations copied.
 # UTF-8: context<TAB>English source<TAB>Czech translation.
 # @plural = one|few|other forms for integer counts.
 	Apply	Použít
@@ -50,7 +50,7 @@
 	> Greater than	> Větší než
 	A variable name starts with a letter and has only letters, digits and _	Název proměnné začíná písmenem a obsahuje pouze písmena, číslice a _
 	About	O aplikaci
-	About CADCraft	O aplikaci CADCraft
+	About WulfeniteCAD	O aplikaci WulfeniteCAD
 	Absolute	Absolutní
 	Add Leader	Přidat odkaz
 	Additional angles	Další úhly
@@ -114,7 +114,7 @@
 	ByBlock	Dle bloku
 	ByColor	Dle barvy
 	ByLayer	Dle hladiny
-	CADCraft Help	Nápověda CADCraft
+	WulfeniteCAD Help	Nápověda WulfeniteCAD
 	Cancel	Zrušit
 	Cartesian (x, y)	Kartézské (x, y)
 	Center	Střed
@@ -456,7 +456,7 @@
 	Jogged	Zalomená
 	Jogged Linear	Zalomená lineární
 	Join	Spojit
-	Join the ArtCraft Discord…	Připojit se na Discord ArtCraft…
+	Join the Norite Discord…	Připojit se na Discord Norite…
 	Join us on Discord	Připojte se k nám na Discordu
 	Isometric Plane	Izometrická rovina
 	Isometric snap	Izometrické uchopení
@@ -605,7 +605,7 @@
 	Offset	Ekvidistanta
 	On	Zapnuto
 	On/Off	Zapnout/Vypnout
-	One of the Crafting Apps by the ArtCraft team and community.	Jedna z aplikací Crafting Apps od týmu ArtCraft a komunity.
+	One of the Crafting Apps by the Norite team and community.	Jedna z aplikací Crafting Apps od týmu Norite a komunity.
 	Only in this drawing: {n}	Pouze v tomto výkresu: {n}
 	Only in {name}: {n}	Pouze v {name}: {n}
 	Oops	Obnovit vymazané objekty
@@ -727,7 +727,7 @@
 	Quick Select...	Rychlý výběr...
 	QuickCalc	Rychlá kalkulačka
 	QuickCalc Pick	Výběr pro rychlou kalkulačku
-	Quit CADCraft	Ukončit CADCraft
+	Quit WulfeniteCAD	Ukončit WulfeniteCAD
 	Radius	Poloměr
 	Raster Image	Rastrový obrázek
 	Ray	Polopřímka
@@ -961,7 +961,7 @@
 	Specify insertion point	Určete bod vložení
 	A drawing opened from a file keeps that file's format.	Výkres otevřený ze souboru si zachová formát tohoto souboru.
 	An array that would create more objects than this is refused.	Pole překračující tento počet objektů bude odmítnuto.
-	CADCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	CADCraft ukládá tyto předvolby, režimy uchopení objektu a přepínače kreslení pro váš uživatelský účet a obnovuje je při spuštění.
+	WulfeniteCAD keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	WulfeniteCAD ukládá tyto předvolby, režimy uchopení objektu a přepínače kreslení pro váš uživatelský účet a obnovuje je při spuštění.
 	Changes apply at once and are kept for next time.	Změny se projeví okamžitě a uloží se pro příště.
 	Command line history	Historie příkazového řádku
 	Copy as JSON	Kopírovat jako JSON
@@ -1232,7 +1232,7 @@
 @plural	{n} contributor	{n} přispěvatel|{n} přispěvatelé|{n} přispěvatelů
 	Drawing as bytes	Výkres jako bajty
 	Services	Služby
-	Hide CADCraft	Skrýt CADCraft
+	Hide WulfeniteCAD	Skrýt WulfeniteCAD
 	Hide Others	Skrýt ostatní
 	Accessibility	Zpřístupnění
 	Show System Cursor	Zobrazit systémový kurzor
@@ -1285,7 +1285,7 @@
 	X	X
 	Y	Y
 	B	B
-	CADCraft	CADCraft
+	WulfeniteCAD	WulfeniteCAD
 	More toolbar commands	Další příkazy panelu nástrojů
 	Default save version	Výchozí verze formátu pro ukládání
 	Automatic save every	Interval automatického ukládání
@@ -1344,7 +1344,7 @@ menu	Modify	Modifikace
 	More than {n} aliases.	Byl překročen limit {n} aliasů.
 	Alias file: {file}	Soubor aliasů: {file}
 	No alias file loaded. REINIT replaces these aliases with a file's.	Není načten žádný soubor aliasů. Příkaz REINIT nahradí tyto aliasy aliasy ze souboru.
-	Aliases are saved in your CADCraft profile and survive restarts.	Aliasy se ukládají do vašeho profilu CADCraftu a zůstanou zachovány i po restartu.
+	Aliases are saved in your WulfeniteCAD profile and survive restarts.	Aliasy se ukládají do vašeho profilu WulfeniteCADu a zůstanou zachovány i po restartu.
 	Alias	Alias
 	Command	Příkaz
 	overrides built-in	nahrazuje vestavěný alias
@@ -1406,7 +1406,7 @@ menu	Modify	Modifikace
 	New and the first drawing at startup use these units unless a default template is set (QNEWTEMPLATE).	Příkaz Nový i první výkres po spuštění používají tyto jednotky, pokud není nastavena výchozí šablona (QNEWTEMPLATE).
 	Units of new drawings	Jednotky nových výkresů
 	Check for Updates…	Zkontrolovat aktualizace…
-	CADCraft is up to date.	CADCraft je aktuální.
+	WulfeniteCAD is up to date.	WulfeniteCAD je aktuální.
 	Could not check for updates.	Aktualizace se nepodařilo zkontrolovat.
 	Edit Reference	Upravit referenci
 	Saving writes {file}	Při uložení se zapíše do souboru {file}
@@ -1440,8 +1440,8 @@ menu	Modify	Modifikace
 	Replaces the shortcut of {commands}	Nahradí zkratku pro: {commands}
 	Needs Ctrl, Alt or a function key	Vyžaduje Ctrl, Alt nebo funkční klávesu
 	Press the keys	Stiskněte klávesy
-	Back to CADCraft's shortcut	Vrátit zkratku CADCraftu
-	A shortcut you give wins over CADCraft's own. Changes apply at once and are kept for next time.	Vámi zadaná zkratka má přednost před zkratkou CADCraftu. Změny se projeví okamžitě a uloží se pro příště.
+	Back to WulfeniteCAD's shortcut	Vrátit zkratku WulfeniteCADu
+	A shortcut you give wins over WulfeniteCAD's own. Changes apply at once and are kept for next time.	Vámi zadaná zkratka má přednost před zkratkou WulfeniteCADu. Změny se projeví okamžitě a uloží se pro příště.
 	Right-Click Customization...	Přizpůsobení pravého tlačítka...
 	Right-Click Customization	Přizpůsobení pravého tlačítka
 	Turn on time-sensitive right-click	Zapnout rozlišování délky stisku pravého tlačítka
@@ -1487,9 +1487,9 @@ menu	Modify	Modifikace
 	This library has no drawings or blocks.	Tato knihovna neobsahuje žádné výkresy ani bloky.
 	Only the first {n} are shown.	Zobrazuje se pouze prvních {n}.
 	Use system title bar	Použít systémové záhlaví okna
-	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Zobrazí nad záhlavím CADCraftu jednoduché záhlaví s tlačítky okna. GNOME aplikacím záhlaví nekreslí, takže toto nesleduje jeho motiv.
+	Show a basic title bar for the window buttons above WulfeniteCAD's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Zobrazí nad záhlavím WulfeniteCADu jednoduché záhlaví s tlačítky okna. GNOME aplikacím záhlaví nekreslí, takže toto nesleduje jeho motiv.
 
-# ArtCraft feature naming
+# Norite feature naming
 	Additional Tools	Další nástroje
 
 # Dimension styles and dimension properties
@@ -1693,8 +1693,8 @@ menu	Modify	Modifikace
 	Fill angle	Úhel výplně
 	Rotate items	Otočit prvky
 	Select objects first	Nejprve vyberte objekty
-	Check for updates when CADCraft starts	Kontrolovat aktualizace při spuštění CADCraftu
-	Turned off, CADCraft never offers an update on its own; Help ▸ Check for Updates… still looks.	Při vypnuté volbě CADCraft sám žádnou aktualizaci nenabízí; Nápověda ▸ Zkontrolovat aktualizace… ji přesto zkontroluje.
+	Check for updates when WulfeniteCAD starts	Kontrolovat aktualizace při spuštění WulfeniteCADu
+	Turned off, WulfeniteCAD never offers an update on its own; Help ▸ Check for Updates… still looks.	Při vypnuté volbě WulfeniteCAD sám žádnou aktualizaci nenabízí; Nápověda ▸ Zkontrolovat aktualizace… ji přesto zkontroluje.
 	With no command running, a quick click repeats the last command or runs what was typed.	Když neběží žádný příkaz, krátké kliknutí zopakuje poslední příkaz nebo spustí to, co bylo zadáno.
 	Unnamed	Bez názvu
 	Don't Save	Neukládat
@@ -1703,7 +1703,7 @@ menu	Modify	Modifikace
 
 # Strings main added after the Dimension Style Manager catch-up (translation_gaps, 2026-12)
 	A segment is too small for the tile capture precision.	Úsek je příliš malý vzhledem k přesnosti zachycení dlaždice.
-	AI apps reach the open CADCraft window once ArtCraft Launcher › Settings › AI agents is available on this computer. Until then they work with CADCraft without a window.	Aplikace AI získají přístup k otevřenému oknu CADCraftu, jakmile bude na tomto počítači dostupná volba ArtCraft Launcher › Nastavení › Agenti AI. Do té doby pracují s CADCraftem bez okna.
+	AI apps reach the open WulfeniteCAD window once ArtCraft Launcher › Settings › AI agents is available on this computer. Until then they work with WulfeniteCAD without a window.	Aplikace AI získají přístup k otevřenému oknu WulfeniteCADu, jakmile bude na tomto počítači dostupná volba ArtCraft Launcher › Nastavení › Agenti AI. Do té doby pracují s WulfeniteCADem bez okna.
 	AI apps work with the desktop app; the web version has no connection for them.	Aplikace AI pracují s desktopovou aplikací; webová verze pro ně nemá připojení.
 	Add line family	Přidat skupinu rovnoběžných čar
 	Backwards	Zrcadleně vodorovně

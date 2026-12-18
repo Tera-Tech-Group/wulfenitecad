@@ -93,7 +93,7 @@ fn render_settings_class_version_survives_the_dwg_bridge() {
 }
 
 /// The conversion mirrors how acadrust stores the value, so it is checked against acadrust itself:
-/// acadrust reads the fixture and writes it in each version, and CADCraft, reading any of those
+/// acadrust reads the fixture and writes it in each version, and WulfeniteCAD, reading any of those
 /// files and saving it in any version, stores what acadrust stores for that version. If acadrust
 /// changes the encoding, this fails before the DWG bridge drifts.
 #[test]

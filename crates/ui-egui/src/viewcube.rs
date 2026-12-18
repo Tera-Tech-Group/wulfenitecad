@@ -6,7 +6,7 @@
 //! start a selection window in the drawing). What the overlays do goes through commands:
 //! `zoom.extents` (Top face, Home), `ui.toggle.viewcube`, `ui.toggle.ucsicon`, `ucs`.
 //!
-//! CADCraft's model view is a 2D plan view: there is no view twist and no 3D view direction yet,
+//! WulfeniteCAD's model view is a 2D plan view: there is no view twist and no 3D view direction yet,
 //! so the compass ring explains that instead of rotating. The UCS menu lists World and the
 //! drawing's named UCSs.
 

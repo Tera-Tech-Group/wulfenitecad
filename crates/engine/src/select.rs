@@ -482,13 +482,13 @@ pub(crate) fn last_in(store: &cadcraft_doc::EntityStore, frozen: &[String]) -> O
 /// on one of the layers in `frozen`, the layers frozen in the layout viewport the selection is
 /// made through ([`crate::DocState::viewport_frozen`]; empty anywhere else), and commands can
 /// edit it. A viewport shows model space, so `frozen` goes with a selection in model space only.
-/// A proxy (or another record CADCraft keeps as it was read) is drawn and snapped to, but never
+/// A proxy (or another record WulfeniteCAD keeps as it was read) is drawn and snapped to, but never
 /// selected: commands can't edit it, and saving writes its record as it was read.
 pub(crate) fn selectable(d: &Drawing, e: &Entity, frozen: &[String]) -> bool {
     d.is_visible(e) && !on_frozen_layer(frozen, e) && !kept_as_read(&e.kind)
 }
 
-/// Whether `k` is a record CADCraft keeps as it was read and commands can't edit: every
+/// Whether `k` is a record WulfeniteCAD keeps as it was read and commands can't edit: every
 /// [`EntityKind::Unknown`] but an OLE2FRAME, which moves and scales with its frame.
 pub(crate) fn kept_as_read(k: &EntityKind) -> bool {
     matches!(k, EntityKind::Unknown(u) if !u.is_ole_frame())

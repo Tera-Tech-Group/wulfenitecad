@@ -324,7 +324,7 @@ fn pagesetup_paper_sets_the_layout_paper_units() {
 }
 
 /// #2836 through a device: the built-in devices list every standard size, so a paper picked in
-/// Page Setup with CADCraft PDF as the device comes from the device's list. It sets the layout's
+/// Page Setup with WulfeniteCAD PDF as the device comes from the device's list. It sets the layout's
 /// paper units as a paper picked with no device does.
 #[test]
 fn pagesetup_device_paper_sets_the_layout_paper_units() {
@@ -333,9 +333,9 @@ fn pagesetup_device_paper_sets_the_layout_paper_units() {
         let sheet = cadcraft_render::sheet(s.doc().unwrap(), "Layout1").unwrap();
         ((sheet.size.x * 100.0).round() / 100.0, (sheet.size.y * 100.0).round() / 100.0, sheet.unit_mm)
     };
-    s.execute("pagesetup", &json!({"layout": "Layout1", "device": "CADCraft PDF", "landscape": true})).unwrap();
+    s.execute("pagesetup", &json!({"layout": "Layout1", "device": "WulfeniteCAD PDF", "landscape": true})).unwrap();
     s.execute("pagesetup", &json!({"layout": "Layout1", "paper": "ISO A0 (841.00 x 1189.00 MM)"})).unwrap();
-    assert_eq!(s.doc().unwrap().layout("Layout1").unwrap().page.device, "CADCraft PDF");
+    assert_eq!(s.doc().unwrap().layout("Layout1").unwrap().page.device, "WulfeniteCAD PDF");
     assert_eq!(size(&s), (1189.0, 841.0, 1.0), "ISO A0 from the device's list in millimetres");
     s.execute("pagesetup", &json!({"layout": "Layout1", "paper": "ANSI D"})).unwrap();
     assert_eq!(size(&s), (34.0, 22.0, 25.4), "ANSI D from the device's list in the drawing's inches");
@@ -550,7 +550,7 @@ fn plot_help_names_the_device_and_the_built_in_devices() {
         assert!(help.contains("device?"), "{id}: {help}");
     }
     let help = crate::find_command("plot").map(|c| c.params).unwrap_or_default();
-    for name in ["CADCraft PDF", "CADCraft PNG", "CADCraft SVG"] {
+    for name in ["WulfeniteCAD PDF", "WulfeniteCAD PNG", "WulfeniteCAD SVG"] {
         assert!(super::super::plotters::find_device(name).is_some(), "{name} is not a device");
         assert!(help.contains(name), "plot help lacks {name}");
     }
@@ -582,7 +582,7 @@ fn plot_path_extension_picks_the_format_like_export() {
     let e = s.execute("plot", &json!({"path": path("noext")})).unwrap_err().to_string();
     assert!(e.contains("png") && e.contains("svg") && e.contains("pdf"), "{e}");
     assert!(!dir.join("noext").exists());
-    let e = s.execute("plot", &json!({"path": path("y.png"), "device": "CADCraft PDF"})).unwrap_err().to_string();
+    let e = s.execute("plot", &json!({"path": path("y.png"), "device": "WulfeniteCAD PDF"})).unwrap_err().to_string();
     assert!(e.contains("writes pdf") && e.contains("png"), "{e}");
     // A device that resolves to none, or a null/unknown `output`, names no format: the refusal stands.
     for p in [

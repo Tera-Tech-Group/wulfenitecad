@@ -3,7 +3,7 @@
 //!
 //! Each table is one file in our own format ([`cadcraft_doc::PlotStyleTable::to_file_text`]),
 //! named after the table plus `.json`: `studio.ctb.json` holds `studio.ctb`. Native builds use
-//! the `plotstyles` folder of the CADCraft settings directory ([`crate::settings_dir::current`]);
+//! the `plotstyles` folder of the WulfeniteCAD settings directory ([`crate::settings_dir::current`]);
 //! the web keeps the tables for the session. A host can install another store with
 //! [`set_plot_style_store`] (first call wins).
 //!
@@ -90,7 +90,7 @@ impl PlotStyleStore {
         }
     }
 
-    /// The `plotstyles` folder of the CADCraft settings directory.
+    /// The `plotstyles` folder of the WulfeniteCAD settings directory.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn settings_folder() -> PlotStyleStore {
         fn dir() -> std::result::Result<std::path::PathBuf, String> {

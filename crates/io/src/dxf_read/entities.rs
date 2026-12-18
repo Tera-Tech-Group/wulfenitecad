@@ -115,8 +115,8 @@ fn viewport_ucs(tags: &[Tag]) -> Option<ViewportUcs> {
     })
 }
 
-/// A VIEWPORT's groups CADCraft doesn't model, as read ([`VIEWPORT_NOT_EXTRA`]), plus those of
-/// CADCraft's xdata copy that the record lacks (a DWG drops some).
+/// A VIEWPORT's groups WulfeniteCAD doesn't model, as read ([`VIEWPORT_NOT_EXTRA`]), plus those of
+/// WulfeniteCAD's xdata copy that the record lacks (a DWG drops some).
 fn viewport_extra(tags: &[Tag], from_dwg: bool) -> Vec<RawTag> {
     // Only groups that can stand inside the AcDbViewport subclass: no record start (0), handle (5,
     // 105), subclass (100), group brace (102) or xdata (1000 on), which written back would break
@@ -190,7 +190,7 @@ fn ellipse(c: &Common, t: &T) -> Ellipse {
     e
 }
 
-/// A LWPOLYLINE, or the region CADCraft wrote as one.
+/// A LWPOLYLINE, or the region WulfeniteCAD wrote as one.
 fn lwpolyline(tags: &[Tag], c: &mut Common, t: &T) -> Option<EntityKind> {
     let mut verts = Vec::new();
     let mut cur: Option<PolyVertex> = None;
@@ -241,7 +241,7 @@ fn lwpolyline(tags: &[Tag], c: &mut Common, t: &T) -> Option<EntityKind> {
         }
     }
     let pl = LwPolyline { vertices: verts, closed: flags & 1 != 0, const_width: t.fd(43, 0.0), elevation, plinegen: flags & 128 != 0 };
-    // A region CADCraft wrote as polylines (`dxf_region`).
+    // A region WulfeniteCAD wrote as polylines (`dxf_region`).
     crate::dxf_region::from_polyline(tags, pl)
 }
 
@@ -546,7 +546,7 @@ pub(super) fn entity_with_table_budget(
     Some((c, k))
 }
 
-/// An ACAD_TABLE entity: sizes, cell texts and merges (DXF Reference), plus CADCraft's
+/// An ACAD_TABLE entity: sizes, cell texts and merges (DXF Reference), plus WulfeniteCAD's
 /// title/header flags, text height and style name from xdata when present.
 pub(super) fn acad_table(tags: &[Tag], table_cells_left: &mut usize) -> Table {
     const MAX_CELLS: usize = 1_000_000;
@@ -602,7 +602,7 @@ pub(super) fn acad_table(tags: &[Tag], table_cells_left: &mut usize) -> Table {
         };
         let span = |code: i32| c.i(code).and_then(|v| u32::try_from(v).ok());
         // A merge starts at the cell whose span (rows 176, columns 175) is more than one cell.
-        // Its own merged flag (173) varies by writer: CADCraft sets it, while AutoCAD-style
+        // Its own merged flag (173) varies by writer: WulfeniteCAD sets it, while AutoCAD-style
         // writers (acadrust 0.6.4) set it only on the cells the merge covers, whose span is 0.
         let merged = match (span(176), span(175)) {
             (Some(rs), Some(cs)) if rs >= 1 && cs >= 1 && (rs, cs) != (1, 1) => Some((rs, cs)),
@@ -760,7 +760,7 @@ pub(super) fn entity_extras(kind: &str, tags: &[Tag], h: Handle, k: &mut EntityK
             rx.mleader_fix.push((h, pending));
         }
         // The frozen layers: the LAYER handles of group 331 (341 in DXF 2000), outside `102 {…}`
-        // application groups, then the names in CADCraft's VPFROZEN xdata, which holds those
+        // application groups, then the names in WulfeniteCAD's VPFROZEN xdata, which holds those
         // without one; each layer once.
         ("VIEWPORT", EntityKind::Viewport(v)) => {
             let mut app_group = false;
@@ -773,7 +773,7 @@ pub(super) fn entity_extras(kind: &str, tags: &[Tag], h: Handle, k: &mut EntityK
             let named = handles.filter_map(|t| rx.layers.get(&t.str().trim().to_ascii_uppercase()));
             let mut seen = std::collections::HashSet::new();
             v.frozen_layers = named.chain(&v.frozen_layers).filter(|n| seen.insert(n.to_ascii_uppercase())).cloned().collect();
-            // The named and base UCS, by name: groups 345 and 346, else CADCraft's xdata (which a
+            // The named and base UCS, by name: groups 345 and 346, else WulfeniteCAD's xdata (which a
             // DWG keeps when they are dropped). A name that isn't in the UCS table: none.
             if let Some(u) = &mut v.ucs {
                 let t = T(viewport_groups(tags));

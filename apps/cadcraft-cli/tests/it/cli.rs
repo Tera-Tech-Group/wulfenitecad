@@ -1,15 +1,16 @@
-//! `cadcraft-cli` against a stdout nobody reads any more (#537).
+//! `wulfenitecad-cli` against a stdout nobody reads any more (#537).
 
 use std::io::Read;
 use std::process::{Command, Output, Stdio};
 
-/// `cadcraft-cli commands | head` panicked with "failed printing to stdout: Broken pipe (os error
+/// `wulfenitecad-cli commands | head` panicked with "failed printing to stdout: Broken pipe (os error
 /// 32)" and exit status 101: `commands` prints a few thousand lines, which no pipe buffer holds,
 /// so the reader is gone before the last write.
 #[test]
 fn closed_stdout_ends_quietly() {
     for args in [&["commands"][..], &["commands", "ellipse"], &["--version"]] {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_cadcraft-cli")).args(args).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+        let mut child =
+            Command::new(env!("CARGO_BIN_EXE_wulfenitecad-cli")).args(args).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
         let mut first = [0u8; 10];
         child.stdout.as_mut().unwrap().read_exact(&mut first).unwrap();
         drop(child.stdout.take());
@@ -20,9 +21,9 @@ fn closed_stdout_ends_quietly() {
 }
 
 /// The CLI keeps working once stdout is gone: `run` still executes its commands and still saves,
-/// so `cadcraft-cli run … --save out.dxf | head` keeps the drawing.
+/// so `wulfenitecad-cli run … --save out.dxf | head` keeps the drawing.
 fn run_with_closed_stdout(args: &[&str]) -> Output {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_cadcraft-cli")).args(args).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    let mut child = Command::new(env!("CARGO_BIN_EXE_wulfenitecad-cli")).args(args).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     drop(child.stdout.take());
     child.wait_with_output().unwrap()
 }

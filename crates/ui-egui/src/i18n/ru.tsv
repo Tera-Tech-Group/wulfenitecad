@@ -1,6 +1,6 @@
-# CADCraft Russian interface catalog — original translations by @pechnikov2026-star.
+# WulfeniteCAD Russian interface catalog — original translations by @pechnikov2026-star.
 # License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
-# Written from CADCraft's English strings; no proprietary translations were copied.
+# Written from WulfeniteCAD's English strings; no proprietary translations were copied.
 # UTF-8: context<TAB>English source<TAB>Russian translation.
 # Empty context = ordinary label; @plural = one|few|many forms with {n}.
 # Command IDs, typed keywords, technology/product names and user data stay unchanged.
@@ -28,7 +28,7 @@
 	= Equals	= Равно
 	> Greater than	> Больше чем
 	About	О программе
-	About CADCraft	О CADCraft
+	About WulfeniteCAD	О WulfeniteCAD
 	Absolute	Абсолютные
 	Add Leader	Добавить выноску
 	Align	Выровнять
@@ -84,7 +84,7 @@
 	ByBlock	Поблоку
 	ByColor	ПоЦвету
 	ByLayer	Послою
-	CADCraft Help	Справка CADCraft
+	WulfeniteCAD Help	Справка WulfeniteCAD
 	Cancel	Отмена
 	Cartesian (x, y)	Декартовы (x, y)
 	Center	Центр
@@ -359,7 +359,7 @@
 	Isolate Layer	Изолировать слой
 	Isometric Drafting	Изометрическое черчение
 	Join	Объединить
-	Join the ArtCraft Discord…	Присоединиться к Discord ArtCraft…
+	Join the Norite Discord…	Присоединиться к Discord Norite…
 	Join us on Discord	Присоединяйтесь к нам в Discord
 	Language	Язык
 	Last	Последний
@@ -490,7 +490,7 @@
 	Offset	Смещение
 	On	Включено
 	On/Off	Включить/выключить
-	One of the Crafting Apps by the ArtCraft team and community.	Одна из программ Crafting Apps от команды и сообщества ArtCraft.
+	One of the Crafting Apps by the Norite team and community.	Одна из программ Crafting Apps от команды и сообщества Norite.
 	Oops	Восстановить стертые объекты
 	Open (⌘O)	Открыть (⌘O)
 	Open Sample Drawing	Открыть образец чертежа
@@ -591,7 +591,7 @@
 	Quick Select Properties	Свойства быстрого выбора
 	Quick Select...	Быстрый выбор...
 	QuickCalc	Быстрокалькулятор
-	Quit CADCraft	Завершить CADCraft
+	Quit WulfeniteCAD	Завершить WulfeniteCAD
 	Radius	Радиус
 	Raster Image	Растровое изображение
 	Ray	Луч
@@ -999,7 +999,7 @@
 @plural	{n} contributor	{n} участник|{n} участника|{n} участников
 	Drawing as bytes	Чертеж как байты
 	Services	Службы
-	Hide CADCraft	Скрыть CADCraft
+	Hide WulfeniteCAD	Скрыть WulfeniteCAD
 	Hide Others	Скрыть остальные
 	Accessibility	Специальные возможности
 	Show System Cursor	Показывать системный курсор
@@ -1015,7 +1015,7 @@
 	Query Texts	Запрос текстов
 	Analyze Shapes	Анализ фигур
 	Check for Updates…	Проверить обновления…
-	CADCraft is up to date.	У вас последняя версия CADCraft.
+	WulfeniteCAD is up to date.	У вас последняя версия WulfeniteCAD.
 	Could not check for updates.	Не удалось проверить обновления.
 	Add a drawing file as a block library	Добавить файл чертежа как библиотеку блоков
 	Add a folder of drawings or a drawing file to use its blocks.	Добавьте папку с чертежами или файл чертежа, чтобы использовать его блоки.
@@ -1061,9 +1061,9 @@
 	Edit Text	Edit Text
 	The drawing changed. Close the window and open it again.	Чертеж изменился. Закройте окно и откройте его снова.
 	Use system title bar	Использовать системный заголовок окна
-	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Показывает простой заголовок окна с кнопками над заголовком CADCraft. GNOME не рисует заголовки для приложений, поэтому этот не следует его теме.
+	Show a basic title bar for the window buttons above WulfeniteCAD's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Показывает простой заголовок окна с кнопками над заголовком WulfeniteCAD. GNOME не рисует заголовки для приложений, поэтому этот не следует его теме.
 
-# ArtCraft feature naming
+# Norite feature naming
 	Additional Tools	Дополнительные инструменты
 	Enter angle of xline (0) or	Введите угол вспомогательной прямой (0) или
 	Enter delta length or	Введите изменение длины или
@@ -1363,7 +1363,7 @@
 	Snap type	Тип привязки
 	A drawing opened from a file keeps that file's format.	Чертеж, открытый из файла, сохраняет формат этого файла.
 	An array that would create more objects than this is refused.	Массив, который создал бы больше объектов, чем это значение, отклоняется.
-	CADCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	CADCraft сохраняет эти настройки, режимы объектной привязки и переключатели черчения в вашей учетной записи и восстанавливает их при запуске.
+	WulfeniteCAD keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	WulfeniteCAD сохраняет эти настройки, режимы объектной привязки и переключатели черчения в вашей учетной записи и восстанавливает их при запуске.
 	Changes apply at once and are kept for next time.	Изменения применяются сразу и сохраняются на следующий раз.
 	Command line history	Журнал командной строки
 	Copy as JSON	Копировать как JSON
@@ -1539,15 +1539,15 @@ menu	Dimension	Размеры
 	(1, 2, 4, 8, 16, 32, 64, 128, or 256)	(1, 2, 4, 8, 16, 32, 64, 128 или 256)
 	<Offset>	<Смещение>
 	>> Expression	>> Выражение
-	A shortcut you give wins over CADCraft's own. Changes apply at once and are kept for next time.	Заданное вами сочетание клавиш имеет приоритет над сочетанием CADCraft. Изменения применяются сразу и сохраняются на следующий раз.
+	A shortcut you give wins over WulfeniteCAD's own. Changes apply at once and are kept for next time.	Заданное вами сочетание клавиш имеет приоритет над сочетанием WulfeniteCAD. Изменения применяются сразу и сохраняются на следующий раз.
 	Add…	Добавить…
 	Alias	Псевдоним
 	Alias file: {file}	Файл псевдонимов: {file}
-	Aliases are saved in your CADCraft profile and survive restarts.	Псевдонимы сохраняются в профиле CADCraft и остаются после перезапуска.
+	Aliases are saved in your WulfeniteCAD profile and survive restarts.	Псевдонимы сохраняются в профиле WulfeniteCAD и остаются после перезапуска.
 	Analyze Usage	Анализ использования
 	Associate the hatch with the new boundary?	Связать штриховку с новым контуром?
 	Associative dimension priority	Приоритет ассоциативных размеров
-	Back to CADCraft's shortcut	Вернуть сочетание клавиш CADCraft
+	Back to WulfeniteCAD's shortcut	Вернуть сочетание клавиш WulfeniteCAD
 	Backup copies are off, so the current file will be replaced.	Резервные копии выключены, поэтому текущий файл будет заменен.
 	Backup copy	Резервная копия
 	Break-line Symbol	Символ линии обрыва
@@ -2226,7 +2226,7 @@ menu	Dimension	Размеры
 	First corner	Первый угол
 	Opposite corner	Противоположный угол
 	Window <	Рамка <
-	CADCraft	CADCraft
+	WulfeniteCAD	WulfeniteCAD
 	Associate	Связать
 	Drawing Units	Единицы чертежа
 	Insertion scale	Масштаб вставки
@@ -2280,6 +2280,6 @@ menu	Edit	Правка
 	Fill angle	Угол заполнения
 	Rotate items	Поворачивать элементы
 	Select objects first	Сначала выберите объекты
-	Check for updates when CADCraft starts	Проверять обновления при запуске CADCraft
-	Turned off, CADCraft never offers an update on its own; Help ▸ Check for Updates… still looks.	Если выключено, CADCraft сам никогда не предлагает обновление; Справка ▸ Проверить обновления… по-прежнему проверяет.
+	Check for updates when WulfeniteCAD starts	Проверять обновления при запуске WulfeniteCAD
+	Turned off, WulfeniteCAD never offers an update on its own; Help ▸ Check for Updates… still looks.	Если выключено, WulfeniteCAD сам никогда не предлагает обновление; Справка ▸ Проверить обновления… по-прежнему проверяет.
 	With no command running, a quick click repeats the last command or runs what was typed.	Если команда не выполняется, короткий щелчок повторяет последнюю команду или запускает введенный текст.

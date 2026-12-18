@@ -1,7 +1,7 @@
-//! CADCraft text layout.
+//! WulfeniteCAD text layout.
 //!
 //! Turns TEXT and MTEXT into stroke polylines with the built-in single-stroke font
-//! ("CADCraft Stroke"), the user's SHX shape fonts and big fonts ([`shx`]) or glyph outlines
+//! ("WulfeniteCAD Stroke"), the user's SHX shape fonts and big fonts ([`shx`]) or glyph outlines
 //! of installed TrueType fonts ([`ttf`]), with a
 //! per-character fallback to installed fonts for characters the chosen font lacks. Handles the
 //! `%%` control codes, alignment modes, width factor, obliquing, MTEXT inline formatting
@@ -34,7 +34,7 @@ mod craft_fonts;
 pub use craft_fonts::{CRAFT_FONTS, CraftFont};
 
 /// Name of the built-in font.
-pub const BUILTIN_FONT: &str = "CADCraft Stroke";
+pub const BUILTIN_FONT: &str = "WulfeniteCAD Stroke";
 
 /// Whether a style font name denotes an SHX font. An extensionless installed outline font keeps
 /// its outline behavior; an unrecognized bare name is treated as an SHX name without `.shx`.

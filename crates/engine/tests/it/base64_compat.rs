@@ -1,4 +1,4 @@
-//! File and automation inputs retain CADCraft's accepted Base64 forms.
+//! File and automation inputs retain WulfeniteCAD's accepted Base64 forms.
 use cadcraft_engine::cmd::file::{base64_decode, base64_encode};
 
 #[test]

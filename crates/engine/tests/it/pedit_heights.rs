@@ -114,7 +114,7 @@ fn a_line_or_an_arc_becomes_a_polyline_at_its_height() {
     let e = convert(&mut s, a);
     assert_eq!((polyline(&e).elevation, e.common.extrusion, e.common.thickness), (5.0, Vec3::new(0.0, 0.0, -1.0), 2.0));
     // A sloped line still comes out at elevation 0, facing up: AutoCAD 2024 makes a polyline in the
-    // line's vertical plane (normal 0,1,0), which a CADCraft polyline can't be.
+    // line's vertical plane (normal 0,1,0), which a WulfeniteCAD polyline can't be.
     let l = line(&mut s, [0.0, 40.0, 0.0], [10.0, 40.0, 5.0]);
     let e = convert(&mut s, l);
     assert_eq!((polyline(&e).elevation, e.common.extrusion), (0.0, Vec3::Z));
@@ -245,7 +245,7 @@ fn multiple_join_takes_objects_at_any_height_but_not_facing_the_other_way() {
 fn join_continues_from_a_sloped_lines_far_end_height() {
     // AutoCAD 2024: from a line at Z 5, a sloped line down to Z 0 and a line on at Z 0 both join
     // ("2 segments added"), at the polyline's end and at its start alike, the sloped line drawn
-    // either way. AutoCAD makes that polyline in the lines' vertical plane; a CADCraft polyline
+    // either way. AutoCAD makes that polyline in the lines' vertical plane; a WulfeniteCAD polyline
     // stays at the source's elevation.
     for (base, sloped, next) in [
         ([[0.0, 0.0, 5.0], [10.0, 0.0, 5.0]], [[10.0, 0.0, 5.0], [20.0, 0.0, 0.0]], [[20.0, 0.0, 0.0], [30.0, 0.0, 0.0]]),

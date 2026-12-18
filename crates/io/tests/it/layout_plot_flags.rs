@@ -1,4 +1,4 @@
-//! #3227: saving kept the layout's plot flags only for the bits CADCraft models and forced 512
+//! #3227: saving kept the layout's plot flags only for the bits WulfeniteCAD models and forced 512
 //! (plot paper space last), 32 (plot with plot styles) and 16 (standard scale) on, so a layout
 //! with flags 0 came back as 560, in DXF and in DWG.
 
@@ -66,7 +66,7 @@ fn the_page_still_decides_the_bits_cadcraft_models() {
     page.lineweights = true;
     page.scale = 0.02;
     assert_eq!(flags_after_save(&d, "sheet.dxf"), Some(512 | 128));
-    // A page made in CADCraft keeps the defaults (plot paper space last, plot with plot styles,
+    // A page made in WulfeniteCAD keeps the defaults (plot paper space last, plot with plot styles,
     // standard scale, lineweights).
     let mut d = drawing(0);
     d.layouts.last_mut().unwrap().page = PageSetup::default();

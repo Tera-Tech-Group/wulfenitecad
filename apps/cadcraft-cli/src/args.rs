@@ -65,9 +65,9 @@ fn convert_long_about() -> &'static str {
     })
 }
 
-/// cadcraft-cli: headless CADCraft
+/// wulfenitecad-cli: headless WulfeniteCAD
 #[derive(Parser)]
-#[command(name = "cadcraft-cli", version = cadcraft_engine::build_version(), propagate_version = true, arg_required_else_help = true)]
+#[command(name = "wulfenitecad-cli", version = cadcraft_engine::build_version(), propagate_version = true, arg_required_else_help = true)]
 pub(crate) struct Cli {
     #[command(subcommand)]
     pub(crate) command: Command,
@@ -114,7 +114,7 @@ pub(crate) struct ConvertArgs {
 
 /// The settings the desktop app reads from its environment, for the subcommands that draw or run
 /// commands. A variable is the flag's fallback; an empty one counts as unset, except
-/// `CADCRAFT_CONFIG_DIR`.
+/// `WULFENITECAD_CONFIG_DIR`.
 #[derive(Args)]
 #[command(next_help_heading = "Settings")]
 pub(crate) struct Settings {
@@ -123,13 +123,13 @@ pub(crate) struct Settings {
     // Not RFC-0012 rule 1.7's "an empty variable counts as unset": an empty value is the
     // documented way to run with no settings folder (isolated runs, tests), and it predates the
     // CLI port. Keep it out of any blanket treatment of empty variables.
-    #[arg(long, value_name = "DIR", env = "CADCRAFT_CONFIG_DIR", value_parser = OsStringValueParser::new().map(PathBuf::from))]
+    #[arg(long, value_name = "DIR", env = "WULFENITECAD_CONFIG_DIR", value_parser = OsStringValueParser::new().map(PathBuf::from))]
     pub(crate) config_dir: Option<PathBuf>,
     /// The font that replaces a missing one (FONTALT)
-    #[arg(long, value_name = "FONT", env = "CADCRAFT_FONTALT")]
+    #[arg(long, value_name = "FONT", env = "WULFENITECAD_FONTALT")]
     pub(crate) fontalt: Option<String>,
     /// The fonts tried, in order, for characters a font lacks, comma-separated (FONTFALLBACK)
-    #[arg(long, value_name = "FONTS", env = "CADCRAFT_FONTFALLBACK")]
+    #[arg(long, value_name = "FONTS", env = "WULFENITECAD_FONTFALLBACK")]
     pub(crate) fontfallback: Option<String>,
 }
 
@@ -263,21 +263,21 @@ pub(crate) struct CommandsArgs {
     pub(crate) compact: bool,
 }
 
-/// Run the MCP server on stdio: the open CADCraft window while ArtCraft Launcher › Settings › AI
+/// Run the MCP server on stdio: the open WulfeniteCAD window while ArtCraft Launcher › Settings › AI
 /// agents lets agents use it, otherwise a headless drawing session
 #[derive(Args)]
 pub(crate) struct McpArgs {
     /// Deprecated: plain `mcp` finds the open window by itself while the ArtCraft Launcher lets
-    /// agents use CADCraft. Bridges to the app's --control port (e.g. 127.0.0.1:7979); goes in a
+    /// agents use WulfeniteCAD. Bridges to the app's --control port (e.g. 127.0.0.1:7979); goes in a
     /// later release
     #[arg(long, value_name = "HOST:PORT", value_parser = connect_addr)]
     pub(crate) connect: Option<String>,
     /// Never the open window: a headless drawing session, also while the ArtCraft Launcher lets
-    /// agents use CADCraft
+    /// agents use WulfeniteCAD
     #[arg(long, conflicts_with = "connect")]
     pub(crate) headless: bool,
-    /// While agents may use CADCraft but it is closed: `launch` (open it and wait), `headless`
-    /// (work without a window) or `error`. Default: Options › AI Agents › When CADCraft is closed
+    /// While agents may use WulfeniteCAD but it is closed: `launch` (open it and wait), `headless`
+    /// (work without a window) or `error`. Default: Options › AI Agents › When WulfeniteCAD is closed
     #[arg(long, value_name = "CHOICE", value_parser = when_closed, conflicts_with_all = ["connect", "headless"])]
     pub(crate) when_closed: Option<WhenAppClosed>,
     /// Reach the app at the first call instead of at startup, so the server can start before the
@@ -547,12 +547,12 @@ fn out_is_input(cli: &Cli) -> Option<UsageError> {
     }
 }
 
-/// The backend `cadcraft-cli mcp` serves from.
+/// The backend `wulfenitecad-cli mcp` serves from.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum McpTarget {
     /// An in-process drawing session (`--headless`), optionally confined to the folders given.
     Headless { read_roots: Vec<String>, write_roots: Vec<String> },
-    /// Plain `mcp`: the open window while the ArtCraft Launcher's switch lets agents use CADCraft,
+    /// Plain `mcp`: the open window while the ArtCraft Launcher's switch lets agents use WulfeniteCAD,
     /// otherwise a headless session with the folders given (`cadcraft_mcp::Live`); headless
     /// without the suite's `AI-MCP` flag, as before.
     Live { read_roots: Vec<String>, write_roots: Vec<String>, when_closed: Option<WhenAppClosed> },
@@ -624,7 +624,7 @@ pub(crate) fn parse(args: &[OsString]) -> Result<Cli, clap::Error> {
     parse_with(command(|k| std::env::var_os(k)), args)
 }
 
-/// The command line. An empty or blank variable counts as unset, except `CADCRAFT_CONFIG_DIR`:
+/// The command line. An empty or blank variable counts as unset, except `WULFENITECAD_CONFIG_DIR`:
 /// empty means no settings folder. `var` looks a variable up.
 fn command(var: impl Fn(&OsStr) -> Option<OsString> + Copy) -> clap::Command {
     let blank = move |a: clap::Arg| if a.get_id() == "config_dir" { a } else { blank_env_is_unset(a, var) };
@@ -634,11 +634,11 @@ fn command(var: impl Fn(&OsStr) -> Option<OsString> + Copy) -> clap::Command {
 /// [`parse`] with `cmd` from [`command`]; a bad value from a variable is a usage error naming the
 /// variable.
 fn parse_with(mut cmd: clap::Command, args: &[OsString]) -> Result<Cli, clap::Error> {
-    let argv = std::iter::once(OsString::from("cadcraft-cli")).chain(args.iter().cloned());
+    let argv = std::iter::once(OsString::from("wulfenitecad-cli")).chain(args.iter().cloned());
     let matches = match cmd.try_get_matches_from_mut(argv) {
         // `use_stderr`: a real error, not the help `-h` asked for (a retry would make it `--help`).
         Err(e) if e.use_stderr() && args.iter().take_while(|a| *a != "--").any(|a| *a == "--help" || *a == "-h") => {
-            let help = [OsString::from("cadcraft-cli"), args.first().cloned().unwrap_or_default(), OsString::from("--help")];
+            let help = [OsString::from("wulfenitecad-cli"), args.first().cloned().unwrap_or_default(), OsString::from("--help")];
             return Err(cmd.try_get_matches_from_mut(help).err().unwrap_or(e));
         }
         matches => matches.map_err(|e| name_env_vars(e, &cmd, args))?,
@@ -902,7 +902,7 @@ mod tests {
         for sub in cmd.get_subcommands().filter(|s| s.get_arguments().any(|a| a.get_id() == "fontalt")) {
             let env = |id: &str| sub.get_arguments().find(|a| a.get_id() == id).and_then(|a| a.get_env());
             assert_eq!((env("fontalt"), env("fontfallback")), (None, None), "{}", sub.get_name());
-            assert_eq!(env("config_dir"), Some(OsStr::new("CADCRAFT_CONFIG_DIR")), "{}", sub.get_name());
+            assert_eq!(env("config_dir"), Some(OsStr::new("WULFENITECAD_CONFIG_DIR")), "{}", sub.get_name());
         }
     }
 

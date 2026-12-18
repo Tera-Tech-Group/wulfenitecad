@@ -1,6 +1,6 @@
 # Feature naming
 
-ArtCraft apps use descriptive names for their own features. Product names used to describe compatibility, file formats, attribution or external software remain accurate.
+Norite apps use descriptive names for their own features. Product names used to describe compatibility, file formats, attribution or external software remain accurate.
 
 ## Naming map
 

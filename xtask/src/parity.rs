@@ -1,5 +1,5 @@
 //! `cargo xtask parity`: compare the reference app's menu tree (feature names only, in
-//! `xtask/data/menu-catalog.txt`) with the live command registry (`cadcraft-cli commands`), and
+//! `xtask/data/menu-catalog.txt`) with the live command registry (`wulfenitecad-cli commands`), and
 //! write `docs/parity-checklist.md` (dated; the assessment that interprets it is
 //! `docs/target-app-parity.md`).
 
@@ -31,7 +31,7 @@ pub fn leaves(catalog: &str) -> Vec<String> {
 /// `headless` is `no` or `partial`; `reach` is `window` (needs a desktop window, dialog or pointer),
 /// `os` (needs an OS or online service the engine doesn't wrap) or `engine-gap` (could be an engine
 /// command, isn't one yet). `yes` is never written here: a leaf is `yes` only when a command from
-/// `cadcraft-cli commands`, the engine registry the CLI and the MCP server load, covers it. An
+/// `wulfenitecad-cli commands`, the engine registry the CLI and the MCP server load, covers it. An
 /// unmarked uncovered leaf is `unknown`. [`mark_errors`] rejects marks that match nothing or only
 /// hide a `yes`.
 pub const HEADLESS: &[(&str, &str, &str, &str)] = &[
@@ -186,9 +186,9 @@ pub fn run(root: &Path) -> Result<(), String> {
     let catalog = std::fs::read_to_string(root.join("xtask/data/menu-catalog.txt")).map_err(|e| format!("menu catalog: {e}"))?;
     let out = Command::new(std::env::var("CARGO").unwrap_or_else(|_| "cargo".into()))
         .current_dir(root)
-        .args(["run", "-q", "-p", "cadcraft-cli", "--", "commands"])
+        .args(["run", "-q", "-p", "wulfenitecad-cli", "--", "commands"])
         .output()
-        .map_err(|e| format!("cadcraft-cli: {e}"))?;
+        .map_err(|e| format!("wulfenitecad-cli: {e}"))?;
     let cmds: serde_json::Value = serde_json::from_slice(&out.stdout).map_err(|e| format!("commands JSON: {e}"))?;
     let paths: Vec<String> = cmds
         .as_array()
@@ -232,7 +232,7 @@ pub fn run(root: &Path) -> Result<(), String> {
     let values: Vec<(&str, Option<&str>)> = checked.iter().map(|(l, ok)| headless_of(l, *ok, HEADLESS)).map(|h| (h.0, h.1)).collect();
     let pct = |a: usize, b: usize| if b == 0 { 0.0 } else { 100.0 * a as f64 / b as f64 };
     let mut md = format!(
-        "# Parity checklist\n\n> **Generated:** {} by `cargo xtask parity`. Do not edit by hand.\n\nMenu-breadth parity: a reference menu item counts as covered when a CADCraft command is registered under the same menu label. It measures breadth, not depth; see [target-app-parity.md](target-app-parity.md) for the weighted assessment.\n\n**Menu breadth: {hit} / {} items ({:.0}%)** · {} registered commands.\n\n| Menu | Items | Covered | % |\n|---|---|---|---|\n",
+        "# Parity checklist\n\n> **Generated:** {} by `cargo xtask parity`. Do not edit by hand.\n\nMenu-breadth parity: a reference menu item counts as covered when a WulfeniteCAD command is registered under the same menu label. It measures breadth, not depth; see [target-app-parity.md](target-app-parity.md) for the weighted assessment.\n\n**Menu breadth: {hit} / {} items ({:.0}%)** · {} registered commands.\n\n| Menu | Items | Covered | % |\n|---|---|---|---|\n",
         today(),
         ls.len(),
         pct(hit, ls.len()),
@@ -242,7 +242,7 @@ pub fn run(root: &Path) -> Result<(), String> {
         md += &format!("| {m} | {n} | {k} | {:.0}% |\n", pct(*k, *n));
     }
     md += &format!(
-        "\n{}\n\nA covered item is `headless: yes`: the command that covers it is in the engine registry that `cadcraft-cli` and the MCP server load. An item not covered carries its hand mark from `HEADLESS` in `xtask/src/parity.rs`, or `unknown`.\n",
+        "\n{}\n\nA covered item is `headless: yes`: the command that covers it is in the engine registry that `wulfenitecad-cli` and the MCP server load. An item not covered carries its hand mark from `HEADLESS` in `xtask/src/parity.rs`, or `unknown`.\n",
         headless_summary(&values)
     );
     md += "\n## Not yet covered\n\n";

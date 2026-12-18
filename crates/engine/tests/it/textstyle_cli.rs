@@ -25,14 +25,17 @@ fn lines(s: &mut Session, input: &[&str]) {
 
 #[test]
 fn style_fonts_lists_families_and_styles() {
-    cadcraft_fonts::ttf::register("cadcraft-style-test-bd.ttf", font_with_names("CADCraft Style Test", "Bold"));
-    cadcraft_fonts::ttf::register("cadcraft-style-test.ttf", font_with_names("CADCraft Style Test", "Regular"));
+    cadcraft_fonts::ttf::register("cadcraft-style-test-bd.ttf", font_with_names("WulfeniteCAD Style Test", "Bold"));
+    cadcraft_fonts::ttf::register("cadcraft-style-test.ttf", font_with_names("WulfeniteCAD Style Test", "Regular"));
     let mut s = Session::new();
     let r = s.execute("style.fonts", &json!({})).unwrap();
     let fonts = r["fonts"].as_array().unwrap();
     assert_eq!(fonts[0]["file"], cadcraft_fonts::BUILTIN_FONT, "the built-in font first");
-    let ours: Vec<(&str, &str)> =
-        fonts.iter().filter(|f| f["family"] == "CADCraft Style Test").map(|f| (f["style"].as_str().unwrap(), f["file"].as_str().unwrap())).collect();
+    let ours: Vec<(&str, &str)> = fonts
+        .iter()
+        .filter(|f| f["family"] == "WulfeniteCAD Style Test")
+        .map(|f| (f["style"].as_str().unwrap(), f["file"].as_str().unwrap()))
+        .collect();
     assert_eq!(ours, [("Regular", "cadcraft-style-test.ttf"), ("Bold", "cadcraft-style-test-bd.ttf")]);
     // A style naming the file uses that face.
     s.execute("style", &json!({ "name": "Heavy", "font": "cadcraft-style-test-bd.ttf" })).unwrap();
@@ -64,7 +67,7 @@ fn enter_keeps_an_existing_styles_settings() {
     let mut s = Session::new();
     s.execute(
         "style",
-        &json!({ "name": "Plan", "font": "CADCraft Stroke", "height": 2.5, "widthFactor": 0.9, "oblique": 10, "upsideDown": true, "current": false }),
+        &json!({ "name": "Plan", "font": "WulfeniteCAD Stroke", "height": 2.5, "widthFactor": 0.9, "oblique": 10, "upsideDown": true, "current": false }),
     )
     .unwrap();
     s.cmdline("-STYLE").unwrap();
@@ -136,7 +139,7 @@ fn shx_font_answers_select_the_right_fonts_and_prompt() {
 
 #[test]
 fn extensionless_installed_outline_font_does_not_ask_for_vertical_text() {
-    cadcraft_fonts::ttf::register("cadcraft-outline-regression.ttf", font_with_names("CADCraft Outline Regression", "Regular"));
+    cadcraft_fonts::ttf::register("cadcraft-outline-regression.ttf", font_with_names("WulfeniteCAD Outline Regression", "Regular"));
     let mut s = Session::new();
     lines(&mut s, &["-STYLE", "Outline", "cadcraft-outline-regression", "", "", "", "", ""]);
     assert!(s.running.is_none(), "{}", s.prompt_text());

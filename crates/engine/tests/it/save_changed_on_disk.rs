@@ -1,5 +1,5 @@
 //! A save over the drawing's own file refuses when another program changed the file after it was
-//! opened or last saved here (CADCraft keeps no file open, so nothing else would stop it), and
+//! opened or last saved here (WulfeniteCAD keeps no file open, so nothing else would stop it), and
 //! `overwrite: true` replaces it anyway. The hooks are the same `cadcraft_io` ones the other
 //! modules of this harness install.
 

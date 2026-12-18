@@ -351,8 +351,8 @@ fn units(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) {
 fn about(ctx: &egui::Context, open: &mut bool) {
     let t = Tokens::get();
     let tab_id = egui::Id::unique("about_tab");
-    egui::Window::new(crate::tl!("About CADCraft"))
-        .id(egui::Id::unique("About CADCraft"))
+    egui::Window::new(crate::tl!("About WulfeniteCAD"))
+        .id(egui::Id::unique("About WulfeniteCAD"))
         .open(open)
         .default_size(vec2(820.0, 420.0))
         .collapsible(false)
@@ -374,11 +374,11 @@ fn about(ctx: &egui::Context, open: &mut bool) {
                     // The channel name, so a Nightly bug report names the channel it came from.
                     ui.heading(crate::os_window::drawn_name());
                     ui.label(crate::tf!("Version {version}", version = build_version()));
-                    ui.label(crate::tl!("Computer-aided design and drafting: an open-source, clean-room CAD application written in pure Rust."));
+                    ui.label(crate::tl!("Computer-aided design and drafting, part of the Norite Suite."));
                     ui.add_space(6.0);
-                    ui.label(RichText::new(crate::tl!("One of the Crafting Apps by the ArtCraft team and community.")).color(t.text_dim));
-                    ui.hyperlink_to("getartcraft.com/apps/cadcraft", "https://getartcraft.com/apps/cadcraft");
-                    ui.hyperlink_to(crate::tl!("Join us on Discord"), "https://discord.gg/artcraft");
+                    ui.hyperlink_to("norite.studio", "https://norite.studio");
+                    ui.hyperlink_to("norite.studio/wulfenitecad", "https://norite.studio/wulfenitecad");
+                    ui.hyperlink_to("norite.studio/docs/wulfenitecad", "https://norite.studio/docs/wulfenitecad");
                     ui.add_space(6.0);
                     ui.label(RichText::new(crate::tl!("MIT OR Apache-2.0. Not affiliated with Autodesk, Inc.")).small().color(t.text_faint));
                 }

@@ -1,6 +1,6 @@
-# CADCraft German interface catalog — original translations by the CADCraft contributors.
+# WulfeniteCAD German interface catalog — original translations by the WulfeniteCAD contributors.
 # License: MIT OR Apache-2.0 (the repository LICENSE-MIT and LICENSE-APACHE).
-# Written from CADCraft's English strings; no proprietary translations were copied.
+# Written from WulfeniteCAD's English strings; no proprietary translations were copied.
 # UTF-8: context<TAB>English source<TAB>German translation.
 # Empty context = ordinary label; @plural = one|other forms with {n}.
 # Keep command IDs, keywords, technology/product names and user data unchanged.
@@ -28,7 +28,7 @@
 	= Equals	= Gleich
 	> Greater than	> Größer als
 	About	Über
-	About CADCraft	Über CADCraft
+	About WulfeniteCAD	Über WulfeniteCAD
 	Absolute	Absolut
 	Add Leader	Führungslinie hinzufügen
 	Align	Ausrichten
@@ -84,7 +84,7 @@
 	ByBlock	VonBlock
 	ByColor	VonFarbe
 	ByLayer	VonLayer
-	CADCraft Help	CADCraft-Hilfe
+	WulfeniteCAD Help	WulfeniteCAD-Hilfe
 	Cancel	Abbrechen
 	Cartesian (x, y)	Kartesisch (x, y)
 	Center	Zentrum
@@ -363,7 +363,7 @@
 	Isolate Layer	Layer isolieren
 	Isometric Drafting	Isometrisches Zeichnen
 	Join	Verbinden
-	Join the ArtCraft Discord…	Dem ArtCraft-Discord beitreten…
+	Join the Norite Discord…	Dem Norite-Discord beitreten…
 	Join us on Discord	Treten Sie uns auf Discord bei
 	Language	Sprache
 	Last	Letzter
@@ -494,7 +494,7 @@
 	Offset	Versatz
 	On	Ein
 	On/Off	Ein/Aus
-	One of the Crafting Apps by the ArtCraft team and community.	Eine der Crafting Apps vom ArtCraft-Team und seiner Community.
+	One of the Crafting Apps by the Norite team and community.	Eine der Crafting Apps vom Norite-Team und seiner Community.
 	Oops	Gelöschte Objekte wiederherstellen
 	Open (⌘O)	Öffnen (⌘O)
 	Open Sample Drawing	Beispielzeichnung öffnen
@@ -596,7 +596,7 @@
 	Quick Select Properties	Schnellauswahl-Eigenschaften
 	Quick Select...	Schnellauswahl...
 	QuickCalc	QuickCalc
-	Quit CADCraft	CADCraft beenden
+	Quit WulfeniteCAD	WulfeniteCAD beenden
 	Radius	Radius
 	Raster Image	Rasterbild
 	Ray	Strahl
@@ -1004,7 +1004,7 @@
 @plural	{n} contributor	{n} Mitwirkender|{n} Mitwirkende
 	Drawing as bytes	Zeichnung als Bytes
 	Services	Dienste
-	Hide CADCraft	CADCraft ausblenden
+	Hide WulfeniteCAD	WulfeniteCAD ausblenden
 	Hide Others	Andere ausblenden
 	Accessibility	Bedienungshilfen
 	Show System Cursor	Systemzeiger anzeigen
@@ -1040,7 +1040,7 @@
 	Text color	Textfarbe
 	Click the ruler to add a tab stop, right-click to remove one	Klick auf das Lineal setzt einen Tabstopp, Rechtsklick entfernt ihn
 	Check for Updates…	Nach Updates suchen…
-	CADCraft is up to date.	CADCraft ist auf dem neuesten Stand.
+	WulfeniteCAD is up to date.	WulfeniteCAD ist auf dem neuesten Stand.
 	Could not check for updates.	Die Suche nach Updates ist fehlgeschlagen.
 	Add a drawing file as a block library	Zeichnungsdatei als Blockbibliothek hinzufügen
 	Add a folder of drawings or a drawing file to use its blocks.	Fügen Sie einen Ordner mit Zeichnungen oder eine Zeichnungsdatei hinzu, um deren Blöcke zu verwenden.
@@ -1086,7 +1086,7 @@
 	Edit Text	Edit Text
 	The drawing changed. Close the window and open it again.	Die Zeichnung hat sich geändert. Schließen Sie das Fenster und öffnen Sie es erneut.
 	Use system title bar	System-Titelleiste verwenden
-	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Eine einfache Titelleiste für die Fensterknöpfe über der von CADCraft anzeigen. GNOME zeichnet für Apps keine Titelleisten, daher folgt diese nicht seinem Design.
+	Show a basic title bar for the window buttons above WulfeniteCAD's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Eine einfache Titelleiste für die Fensterknöpfe über der von WulfeniteCAD anzeigen. GNOME zeichnet für Apps keine Titelleisten, daher folgt diese nicht seinem Design.
 
-# ArtCraft feature naming
+# Norite feature naming
 	Additional Tools	Zusätzliche Werkzeuge

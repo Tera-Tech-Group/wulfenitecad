@@ -291,7 +291,7 @@ impl Plan {
     /// units; angles in radians, as AutoCAD writes them).
     fn cell(&mut self, m: &DynamicBlock, values: &BTreeMap<i32, Value>, node: i32, property: &str, cell: &str) -> Result<(), String> {
         let p = m.parameters.iter().find(|p| p.node == node).ok_or("A lookup table refers to a missing parameter.")?;
-        let col = column(&p.kind, property).ok_or_else(|| format!("A lookup table sets {property}, which CADCraft can't change yet."))?;
+        let col = column(&p.kind, property).ok_or_else(|| format!("A lookup table sets {property}, which WulfeniteCAD can't change yet."))?;
         if col == Column::Text {
             self.set.insert(node, Val::Text(cell.to_string()));
             return Ok(());
@@ -398,7 +398,7 @@ pub(super) enum Column {
 }
 
 /// The column a lookup table property (as AutoCAD names them) is for a parameter of `kind`, when
-/// CADCraft can set and read it.
+/// WulfeniteCAD can set and read it.
 pub(super) fn column(kind: &ParameterKind, property: &str) -> Option<Column> {
     Some(match (kind, property.to_ascii_lowercase().as_str()) {
         (ParameterKind::Lookup { .. }, "lookupstring") | (ParameterKind::Visibility { .. }, "visibilitystate") => Column::Text,
@@ -585,7 +585,7 @@ pub fn set_property(d: &mut Drawing, insert: Handle, name: &str, value: &str) ->
             }
             plan.chain(&m, &r.values, p.node)?;
         }
-        _ => return Err(format!("CADCraft can't change {name} yet.")),
+        _ => return Err(format!("WulfeniteCAD can't change {name} yet.")),
     }
     apply(d, insert, &r.definition, &r.values, &plan.set, p.node)
 }

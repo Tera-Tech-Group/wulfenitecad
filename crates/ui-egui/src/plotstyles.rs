@@ -14,7 +14,7 @@ use crate::CadApp;
 use crate::theme::Tokens;
 
 /// Open the dialog for a typed or menu-invoked STYLESMANAGER (no parameters), with the plot style
-/// folder read again so files added outside CADCraft show.
+/// folder read again so files added outside WulfeniteCAD show.
 pub fn route(app: &mut CadApp, id: &str, params: &Value) -> Option<Result<Value, String>> {
     if !params.is_null() || id != "stylesmanager" {
         return None;
@@ -373,7 +373,7 @@ fn window(app: &mut CadApp, ctx: &egui::Context, open: &mut bool) -> Action {
         return None;
     };
     // Read the folder again every 2 s while the window is open, so a file added, removed or
-    // edited outside CADCraft shows without closing it.
+    // edited outside WulfeniteCAD shows without closing it.
     let now = crate::now_ms();
     match temp::<f64>(ctx, "pstyle_read_at") {
         Some(at) if now - at < FOLDER_READ_MS => {}

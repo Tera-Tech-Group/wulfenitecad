@@ -1,12 +1,12 @@
-//! CADCraft in the browser.
+//! WulfeniteCAD in the browser.
 //!
 //! Runs the same [`cadcraft_ui_egui::CadApp`] as the desktop app through eframe's web runner
 //! (wgpu: WebGPU where available, WebGL2 otherwise). Build with `trunk build --release` from this
 //! directory (output in `dist/web`). URL flags: `?webgl` forces WebGL2, `?cpu` draws the drawing
 //! with egui shapes instead of the GPU canvas, `?sample` opens the sample drawing. Saving downloads
 //! the drawing through the browser (`download.rs`). With `?host=parent` (inside an `<iframe>`), a
-//! same-origin parent page sends the drawing to open and stores what CADCraft saves instead
-//! (`host.rs`); a page can also host CADCraft in its own document (no iframe) with
+//! same-origin parent page sends the drawing to open and stores what WulfeniteCAD saves instead
+//! (`host.rs`); a page can also host WulfeniteCAD in its own document (no iframe) with
 //! `data-host="page"` on the canvas, talking over DOM `CustomEvent`s on it (`host.rs`).
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
@@ -166,9 +166,9 @@ mod web {
             log::error!("missing <canvas id=\"{CANVAS_ID}\">");
             return;
         };
-        // `?host=parent`: a same-origin page framing CADCraft (such as a Nextcloud app) opens
+        // `?host=parent`: a same-origin page framing WulfeniteCAD (such as a Nextcloud app) opens
         // drawings in it and stores what it saves. Otherwise `data-host="page"` on the canvas
-        // opts in a page that runs CADCraft in its own document (no iframe) and talks over DOM
+        // opts in a page that runs WulfeniteCAD in its own document (no iframe) and talks over DOM
         // `CustomEvent`s on the canvas (`host`). With neither, there is no file system here:
         // saved files reach the user as browser downloads; an unframed `?host=parent` stays
         // that normal app.
@@ -254,7 +254,7 @@ mod web {
                 match result {
                     Ok(()) => el.remove(),
                     Err(e) => {
-                        el.set_inner_html(&format!("<p>CADCraft failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>"))
+                        el.set_inner_html(&format!("<p>WulfeniteCAD failed to start: {e:?}</p><p>A browser with WebGPU or WebGL2 is required.</p>"))
                     }
                 }
             }
@@ -269,13 +269,13 @@ fn wants_cpu(query: &str) -> bool {
 }
 
 /// The browser tab title: the open drawing's file name, a bullet once it has unsaved changes,
-/// and the app name (`drawing.dwg • — CADCraft`), or just the app name with no drawing. An
+/// and the app name (`drawing.dwg • — WulfeniteCAD`), or just the app name with no drawing. An
 /// embedding page (`?host=parent`) reads it to tell which drawing opened and whether it is dirty.
 #[cfg(any(target_arch = "wasm32", test))]
 fn document_title(name: Option<&str>, dirty: bool) -> String {
     match name.filter(|n| !n.trim().is_empty()) {
-        Some(name) => format!("{name}{} — CADCraft", if dirty { " •" } else { "" }),
-        None => "CADCraft".to_string(),
+        Some(name) => format!("{name}{} — WulfeniteCAD", if dirty { " •" } else { "" }),
+        None => "WulfeniteCAD".to_string(),
     }
 }
 
@@ -294,7 +294,7 @@ fn title_to_send(sent: &mut Option<String>, name: Option<&str>, dirty: bool) -> 
 /// Writes a changed title through `write` (on the web, the browser's document title) and reports
 /// whether it wrote one. Split from [`title_to_send`] so the change decision and the write are
 /// both testable: eframe's web backend ignores `egui::ViewportCommand::Title`, so a title that is
-/// computed but not written leaves the tab on `CADCraft`.
+/// computed but not written leaves the tab on `WulfeniteCAD`.
 #[cfg(any(target_arch = "wasm32", test))]
 fn push_title(sent: &mut Option<String>, name: Option<&str>, dirty: bool, write: impl FnOnce(&str)) -> bool {
     match title_to_send(sent, name, dirty) {
@@ -340,12 +340,12 @@ mod tests {
     /// bullet; a blank or missing name leaves the app name alone and never shows a bullet.
     #[test]
     fn viewport_title_names_the_document_and_marks_unsaved_changes() {
-        assert_eq!(document_title(Some("drawing.dwg"), false), "drawing.dwg — CADCraft");
-        assert_eq!(document_title(Some("drawing.dwg"), true), "drawing.dwg • — CADCraft");
-        assert_eq!(document_title(Some("Drawing1"), false), "Drawing1 — CADCraft");
-        assert_eq!(document_title(None, false), "CADCraft");
-        assert_eq!(document_title(None, true), "CADCraft");
-        assert_eq!(document_title(Some("   "), true), "CADCraft");
+        assert_eq!(document_title(Some("drawing.dwg"), false), "drawing.dwg — WulfeniteCAD");
+        assert_eq!(document_title(Some("drawing.dwg"), true), "drawing.dwg • — WulfeniteCAD");
+        assert_eq!(document_title(Some("Drawing1"), false), "Drawing1 — WulfeniteCAD");
+        assert_eq!(document_title(None, false), "WulfeniteCAD");
+        assert_eq!(document_title(None, true), "WulfeniteCAD");
+        assert_eq!(document_title(Some("   "), true), "WulfeniteCAD");
     }
 
     /// Guards the change signal: a title is sent on open, rename, dirty change and close, but
@@ -353,23 +353,23 @@ mod tests {
     #[test]
     fn viewport_title_follows_open_rename_and_dirty_changes_only() {
         let mut sent = None;
-        assert_eq!(title_to_send(&mut sent, Some("drawing.dwg"), false).as_deref(), Some("drawing.dwg — CADCraft"));
+        assert_eq!(title_to_send(&mut sent, Some("drawing.dwg"), false).as_deref(), Some("drawing.dwg — WulfeniteCAD"));
         // The page already has it: send nothing.
         assert_eq!(title_to_send(&mut sent, Some("drawing.dwg"), false), None);
         // Unsaved changes add the bullet.
-        assert_eq!(title_to_send(&mut sent, Some("drawing.dwg"), true).as_deref(), Some("drawing.dwg • — CADCraft"));
+        assert_eq!(title_to_send(&mut sent, Some("drawing.dwg"), true).as_deref(), Some("drawing.dwg • — WulfeniteCAD"));
         // A rename shows the new name.
-        assert_eq!(title_to_send(&mut sent, Some("plan.dwg"), true).as_deref(), Some("plan.dwg • — CADCraft"));
+        assert_eq!(title_to_send(&mut sent, Some("plan.dwg"), true).as_deref(), Some("plan.dwg • — WulfeniteCAD"));
         // Saving clears it again.
-        assert_eq!(title_to_send(&mut sent, Some("plan.dwg"), false).as_deref(), Some("plan.dwg — CADCraft"));
+        assert_eq!(title_to_send(&mut sent, Some("plan.dwg"), false).as_deref(), Some("plan.dwg — WulfeniteCAD"));
         // Closing the last drawing leaves the app name only.
-        assert_eq!(title_to_send(&mut sent, None, false).as_deref(), Some("CADCraft"));
+        assert_eq!(title_to_send(&mut sent, None, false).as_deref(), Some("WulfeniteCAD"));
         assert_eq!(title_to_send(&mut sent, None, false), None);
     }
 
     /// Guards the title write: every changed title reaches the writer (on the web, the browser
     /// document title) exactly once, and an unchanged one is not written again. Without the write
-    /// the tab and an embedding page stay on `CADCraft` however the drawing changes.
+    /// the tab and an embedding page stay on `WulfeniteCAD` however the drawing changes.
     #[test]
     fn changed_title_reaches_the_document_title_writer_once() {
         let mut sent = None;
@@ -381,6 +381,6 @@ mod tests {
         assert!(push_title(&mut sent, Some("drawing.dwg"), true, |title| written.push(title.to_owned())));
         // Closing the drawing writes the app name.
         assert!(push_title(&mut sent, None, false, |title| written.push(title.to_owned())));
-        assert_eq!(written, ["drawing.dwg — CADCraft", "drawing.dwg • — CADCraft", "CADCraft"]);
+        assert_eq!(written, ["drawing.dwg — WulfeniteCAD", "drawing.dwg • — WulfeniteCAD", "WulfeniteCAD"]);
     }
 }

@@ -421,7 +421,7 @@ fn an_xref_is_written_back_in_the_version_it_was_read_in() {
     assert_eq!((read(&dwg).model.len(), read(&dxf).model.len(), read(&bin).model.len()), (3, 3, 3), "each holds its edit");
 }
 
-/// Review of #2355: an R12 DXF xref came back as an R2000 one. CADCraft doesn't write R12, so the
+/// Review of #2355: an R12 DXF xref came back as an R2000 one. WulfeniteCAD doesn't write R12, so the
 /// edit is refused before it begins (no work lost), and the file is left as it is.
 #[test]
 fn an_xref_in_a_version_cadcraft_cannot_write_is_not_edited_in_place() {

@@ -1,15 +1,15 @@
-//! CADCraft desktop app.
+//! WulfeniteCAD desktop app.
 //!
 //! Usage: `cadcraft [--control <port>] [--sample] [--new-window] [files…]` (`cadcraft --help` lists the rest; see [`launch_args`])
 //!
-//! `--control <port>` (or `CADCRAFT_CONTROL_PORT`) starts a localhost JSON-lines control server:
+//! `--control <port>` (or `WULFENITECAD_CONTROL_PORT`) starts a localhost JSON-lines control server:
 //! `{"id":1,"method":"cmdline.input","params":{"text":"circle 0,0 5"}}` → `{"id":1,"ok":true,…}`.
 //! See `cadcraft_ui_egui::control` for the methods.
 //!
-//! `CADCRAFT_VSYNC=1` presents with vsync on Linux/BSD, where the default is the low-latency
-//! present mode (`CADCRAFT_VSYNC=0` selects that elsewhere); see `cadcraft_ui_egui::gpu::surface_config`.
+//! `WULFENITECAD_VSYNC=1` presents with vsync on Linux/BSD, where the default is the low-latency
+//! present mode (`WULFENITECAD_VSYNC=0` selects that elsewhere); see `cadcraft_ui_egui::gpu::surface_config`.
 //!
-//! `log` records go to standard error and `<settings dir>/logs/cadcraft.log` (`RUST_LOG` sets the
+//! `log` records go to standard error and `<settings dir>/logs/wulfenitecad.log` (`RUST_LOG` sets the
 //! levels); see [`logging`]. The `CADCRAFT_*` variables are read once, at startup; see [`env`].
 #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
@@ -55,11 +55,11 @@ struct App {
     system_animations: system_animations::SystemAnimations,
     workspace: workspace::Workspace,
     workspace_error: Option<String>,
-    /// The first CADCraft of this sign-in: files that later launches hand over (Windows).
+    /// The first WulfeniteCAD of this sign-in: files that later launches hand over (Windows).
     single_instance: Option<single_instance::Server>,
     #[cfg(target_os = "macos")]
     native_menu: Option<native_menu::NativeMenu>,
-    /// `CADCRAFT_NO_NATIVE_MENU`: the menus stay inside the window.
+    /// `WULFENITECAD_NO_NATIVE_MENU`: the menus stay inside the window.
     #[cfg(target_os = "macos")]
     menus_in_window: bool,
     /// Drawings and quit requests from Finder, the Dock and `open -a` (see `apple_events`).
@@ -80,7 +80,7 @@ impl App {
         };
         if let Err(error) = result {
             if self.workspace_error.as_ref() != Some(&error) {
-                eprintln!("CADCraft workspace: {error}");
+                eprintln!("WulfeniteCAD workspace: {error}");
                 self.cad.set_status(format!("Workspace could not be saved: {error}"));
                 self.workspace_error = Some(error);
             }
@@ -387,7 +387,7 @@ fn window_options(restoring: bool, stencil: u8, frame: Option<&cadcraft_ui_egui:
         // (#1129); later launches go back where the window was (eframe would centre over that).
         // Wayland compositors place windows themselves.
         centered: !restoring,
-        // CADCraft installs its own capped font chain (`theme::install_fonts`); never run
+        // WulfeniteCAD installs its own capped font chain (`theme::install_fonts`); never run
         // system-font discovery as a hidden fallback.
         system_font_fallback: false,
         // A stencil buffer clips the contents of clipped layout viewports on the GPU.
@@ -400,9 +400,9 @@ fn window_options(restoring: bool, stencil: u8, frame: Option<&cadcraft_ui_egui:
 const WINDOW_KEY: &str = "window";
 
 #[cfg(target_os = "macos")]
-const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/cadcraft-macos-512.png");
+const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/wulfenitecad-macos-512.png");
 #[cfg(not(target_os = "macos"))]
-const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/cadcraft-256.png");
+const APP_ICON_PNG: &[u8] = include_bytes!("../../../assets/app-icon/wulfenitecad-256.png");
 
 fn app_icon() -> Option<egui::IconData> {
     eframe::icon_data::from_png_bytes(APP_ICON_PNG).map_err(|e| log::warn!("app icon: {e}")).ok()
@@ -413,15 +413,15 @@ fn built_version() -> &'static str {
     env!("CADCRAFT_BUILT_VERSION")
 }
 
-/// The stable line, exactly what clap prints for `--version`: `cadcraft <workspace version>`.
+/// The stable line, exactly what clap prints for `--version`: `wulfenitecad <workspace version>`.
 fn version_string() -> String {
-    format!("cadcraft {}", cadcraft_engine::build_version())
+    format!("wulfenitecad {}", cadcraft_engine::build_version())
 }
 
 /// The Nightly identity line every nightly script checks: `<App> <version> (nightly-v1)`, with the
 /// prepared nightly version embedded at build time. The app name never gains a "Nightly".
 fn nightly_version_line() -> String {
-    format!("CADCraft {}", build_flavor::version(build_flavor::BuildFlavor::NightlyV1, built_version()))
+    format!("WulfeniteCAD {}", build_flavor::version(build_flavor::BuildFlavor::NightlyV1, built_version()))
 }
 
 /// The identity this build reports in its log: the Nightly line on that channel, stable's otherwise.
@@ -438,7 +438,7 @@ fn log_version() -> String {
 }
 
 /// Agents in the open window: while the ArtCraft Launcher's switch (Settings › AI agents) names
-/// CADCraft, the agent link serves the control channel for `cadcraft-cli mcp` and publishes
+/// WulfeniteCAD, the agent link serves the control channel for `wulfenitecad-cli mcp` and publishes
 /// `agent-connection.json` in the settings folder (`cadcraft_ui_egui::agents`). `--control` manages
 /// its own server for the whole run instead. A Nightly build is not the app the launcher's switch
 /// names, so it takes no agents this way.
@@ -452,12 +452,12 @@ fn agents(control_port: Option<u16>, settings_dir: Option<std::path::PathBuf>, c
         remove_stale_connection(dir);
     }
     let wake = ctx.clone();
-    // The launcher's app list names CADCraft by its catalog id.
+    // The launcher's app list names WulfeniteCAD by its catalog id.
     let switch = AgentSwitch::watch(profile_root::APP_ID, move || wake.request_repaint());
     match control_port {
         Some(port) => cadcraft_ui_egui::agents::Agents::managed_by_launch(port, switch, settings_dir),
         None => {
-            let link = AgentLink::new(settings_dir.clone(), format!("CADCraft {}", cadcraft_engine::build_version()));
+            let link = AgentLink::new(settings_dir.clone(), format!("WulfeniteCAD {}", cadcraft_engine::build_version()));
             cadcraft_ui_egui::agents::Agents::new(link, switch, settings_dir)
         }
     }
@@ -484,13 +484,13 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 /// loop (Windows, X11/Wayland), and with the reason on standard error everywhere else: a headless
 /// runner must never wait for a modal, and on macOS one opened before the event loop never appears.
 fn report_launch_profile_error(error: &str) {
-    eprintln!("CADCraft launch profile: {error}");
+    eprintln!("WulfeniteCAD launch profile: {error}");
     let desktop_session = cfg!(windows)
         || cfg!(target_os = "macos")
         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
         if let Err(error) = initialize_nightly_process_identity() {
-            eprintln!("CADCraft launch profile: {error}");
+            eprintln!("WulfeniteCAD launch profile: {error}");
             return;
         }
         let _ = rfd::MessageDialog::new()
@@ -546,13 +546,13 @@ fn x11_libraries_load() -> bool {
         missing.push("libxkbcommon-x11.so.0 could not be loaded".into());
     }
     if !missing.is_empty() {
-        log::warn!("CADCRAFT_X11: X11 libraries missing, using the native Wayland backend: {}", missing.join("; "));
+        log::warn!("WULFENITECAD_X11: X11 libraries missing, using the native Wayland backend: {}", missing.join("; "));
     }
     missing.is_empty()
 }
 
 /// Whether to force winit's X11 backend (XWayland on a Wayland desktop): an X display is there,
-/// `CADCRAFT_X11` is on, and the X11 libraries load. The libraries are probed last, only when X11
+/// `WULFENITECAD_X11` is on, and the X11 libraries load. The libraries are probed last, only when X11
 /// would otherwise be chosen.
 #[cfg(all(unix, not(target_os = "macos")))]
 fn use_x11(display: bool, setting: Switch, x11_libraries_load: impl FnOnce() -> bool) -> bool {
@@ -567,7 +567,7 @@ fn set(v: Option<&std::ffi::OsStr>) -> bool {
 
 /// Leaves wgpu's check of indirect draw and dispatch arguments out of the window's instance, unless
 /// `WGPU_VALIDATION_INDIRECT_CALL` turns it on (any value but `0`, as for wgpu's other flags).
-/// Neither CADCraft nor egui issues indirect draws or dispatches, so the check only adds two compute
+/// Neither WulfeniteCAD nor egui issues indirect draws or dispatches, so the check only adds two compute
 /// pipelines that wgpu builds while it creates the device. The Metal compiler of older Intel Macs
 /// fails on them ("Compiler encountered an internal error") and the device is lost before the
 /// window opens (#2146, #1538). Without the check wgpu also stops capping the adapter's buffer size
@@ -601,23 +601,23 @@ fn main() -> eframe::Result {
         && let Some(done) = craft_update::self_update::finish(&cadcraft_ui_egui::UPDATE_APP, &arguments)
     {
         if let Err(e) = done {
-            eprintln!("CADCraft update helper failed: {e}");
+            eprintln!("WulfeniteCAD update helper failed: {e}");
             std::process::exit(1);
         }
         return Ok(());
     }
     // `--help` and `--version` print to standard output and exit 0. A usage error (an unknown or
-    // repeated flag, a missing or bad value, a bad CADCRAFT_CONTROL_PORT) names the argument on
+    // repeated flag, a missing or bad value, a bad WULFENITECAD_CONTROL_PORT) names the argument on
     // standard error and exits 2 before the window opens.
     let launch = launch_args::parse(launch_args::command(), arguments).unwrap_or_else(|e| e.exit());
     let vars = env::Env::read();
     let (control_port, sample, files) = (launch.control, launch.sample, launch.files);
-    // A nightly launch accepts no control server: the inherited CADCRAFT_CONTROL_PORT and the
+    // A nightly launch accepts no control server: the inherited WULFENITECAD_CONTROL_PORT and the
     // Launcher's agent link belong to the stable app, and a second unauthenticated surface over
     // the nightly profile is not part of the protocol.
     let control_port = if is_nightly() {
         if control_port.is_some() {
-            eprintln!("CADCraft Nightly: the control server is off in this channel; the option is ignored");
+            eprintln!("WulfeniteCAD Nightly: the control server is off in this channel; the option is ignored");
         }
         None
     } else {
@@ -631,11 +631,11 @@ fn main() -> eframe::Result {
             Some(Err(e)) => log::warn!("no log file: {e}"),
             None => {
                 logger.stderr_only();
-                log::warn!("no log file: no settings directory (an empty CADCRAFT_CONFIG_DIR turns it off)");
+                log::warn!("no log file: no settings directory (an empty WULFENITECAD_CONFIG_DIR turns it off)");
             }
         }
     }
-    // A launch that only names files hands them to the CADCraft already running and exits.
+    // A launch that only names files hands them to the WulfeniteCAD already running and exits.
     let handed = single_instance::absolute(&files);
     let may_hand_off = handed.is_some() && !launch.new_window && !files.is_empty() && control_port.is_none() && !sample;
     let instance = match single_instance::claim(handed.as_deref().unwrap_or_default(), may_hand_off, launch_profile::current().root()) {
@@ -651,7 +651,7 @@ fn main() -> eframe::Result {
         match nightly_session::Session::begin_with_health(launch_profile::current().root(), built_version(), option_env!("CADCRAFT_BUILD_SHA")) {
             Ok((watch, unavailable)) => {
                 if unavailable {
-                    log::warn!("another CADCraft Nightly holds this profile's session lease; this window keeps no health record");
+                    log::warn!("another WulfeniteCAD Nightly holds this profile's session lease; this window keeps no health record");
                 }
                 let unclean = watch.as_ref().is_some_and(nightly_session::Session::previous_unclean);
                 (std::sync::Arc::new(std::sync::Mutex::new(watch)), unclean)
@@ -662,7 +662,7 @@ fn main() -> eframe::Result {
             }
         };
     if previous_unclean {
-        log::warn!("the previous CADCraft Nightly ended without finishing its session record");
+        log::warn!("the previous WulfeniteCAD Nightly ended without finishing its session record");
     }
     if let Some(dir) = &vars.config_dir {
         cadcraft_ui_egui::fault::install_report_hook(dir.join(cadcraft_ui_egui::fault::REPORT_DIR));
@@ -676,7 +676,7 @@ fn main() -> eframe::Result {
     let surface = cadcraft_ui_egui::gpu::surface_config(vars.vsync, cfg!(all(unix, not(target_os = "macos"))));
     // winit runs natively on a Wayland desktop: sharp at fractional scales, with working input
     // methods, and file drops from the file manager through storytold/winit's W15 patch.
-    // CADCRAFT_X11=1 runs through XWayland instead, as a fallback where the native backend
+    // WULFENITECAD_X11=1 runs through XWayland instead, as a fallback where the native backend
     // misbehaves; 0, off or unset leaves it off. The X11 libraries are only recommended by the
     // packages, so without them the setting is ignored rather than failing.
     #[cfg(all(unix, not(target_os = "macos")))]
@@ -692,10 +692,10 @@ fn main() -> eframe::Result {
     let persistence_path = vars
         .portable_storage_file
         .clone()
-        .or_else(|| std::env::var_os("CADCRAFT_CONFIG_DIR").and_then(|_| vars.config_dir.as_ref().map(|d| d.join("app.ron"))));
+        .or_else(|| std::env::var_os("WULFENITECAD_CONFIG_DIR").and_then(|_| vars.config_dir.as_ref().map(|d| d.join("app.ron"))));
     let mut options = eframe::NativeOptions {
         // The crosshair is drawn by the app: present without a queue on Linux/BSD, where X11
-        // swapchains hold two frames back under vsync (`CADCRAFT_VSYNC=1` restores vsync).
+        // swapchains hold two frames back under vsync (`WULFENITECAD_VSYNC=1` restores vsync).
         wgpu_options: eframe::egui_wgpu::WgpuConfiguration::default().with_surface_config(surface),
         persistence_path: persistence_path.clone(),
         ..window_options(restores_window(persistence_path.as_deref()), renderer::STENCIL_BITS, frame.as_ref())
@@ -748,7 +748,7 @@ fn main() -> eframe::Result {
             // it, so nothing after `run_native` can be relied on there.
             app.services.at_exit = Some(Box::new(move || nightly_session::finish_once(&exit_watch, previous_unclean)));
             if previous_unclean {
-                app.set_status("CADCraft Nightly ended unexpectedly last time; your drawings were recovered where autosave had them.");
+                app.set_status("WulfeniteCAD Nightly ended unexpectedly last time; your drawings were recovered where autosave had them.");
             }
             // File dialogs are sheets on macOS: a modal loop inside the event handler crashes the
             // app when the dialog is resized (#1527).
@@ -778,11 +778,11 @@ fn main() -> eframe::Result {
             }
             #[cfg(any(not(unix), target_os = "macos"))]
             app.set_clipboard_late_answers(false);
-            // macOS: CADCRAFT_NO_NATIVE_MENU=1 keeps the menus inside the window.
+            // macOS: WULFENITECAD_NO_NATIVE_MENU=1 keeps the menus inside the window.
             #[cfg(target_os = "macos")]
             app.set_native_menus(vars.no_native_menu != Switch::On);
             if let Some(error) = &workspace_error {
-                eprintln!("CADCraft workspace: {error}");
+                eprintln!("WulfeniteCAD workspace: {error}");
                 app.set_status(error);
             }
             app.system_languages = vars.locale.map(|s| vec![s]).unwrap_or_else(|| sys_locale::get_locales().collect());
@@ -899,7 +899,7 @@ mod tests {
 
     /// A Wayland desktop without the X11 libraries (libxkbcommon-x11 removed, or a package
     /// installed without its recommendations) crashed at startup: X11 was forced through XWayland
-    /// and winit panicked loading them. Native Wayland is now the default, `CADCRAFT_X11=1` asks
+    /// and winit panicked loading them. Native Wayland is now the default, `WULFENITECAD_X11=1` asks
     /// for X11 only when the libraries load, and probing them never panics, whichever of them
     /// this machine has.
     #[test]
@@ -909,7 +909,7 @@ mod tests {
         use cadcraft_ui_egui::switch::Switch;
         let unprobed = || -> bool { panic!("the libraries are probed only when X11 would be chosen") };
         assert!(!use_x11(true, Switch::Default, unprobed), "native Wayland by default");
-        assert!(!use_x11(true, Switch::Off, unprobed), "CADCRAFT_X11=0 leaves it off");
+        assert!(!use_x11(true, Switch::Off, unprobed), "WULFENITECAD_X11=0 leaves it off");
         assert!(!use_x11(false, Switch::On, unprobed), "no X display");
         assert!(use_x11(true, Switch::On, || true));
         assert!(!use_x11(true, Switch::On, || false), "missing X11 libraries: native Wayland, no crash");
@@ -917,7 +917,7 @@ mod tests {
         assert_eq!(use_x11(true, Switch::On, || loaded), loaded);
     }
 
-    /// An empty `DISPLAY` names no X server, so `CADCRAFT_X11=1` can't force X11 with it.
+    /// An empty `DISPLAY` names no X server, so `WULFENITECAD_X11=1` can't force X11 with it.
     #[test]
     #[cfg(all(unix, not(target_os = "macos")))]
     fn an_empty_display_is_no_display() {
@@ -960,13 +960,13 @@ mod tests {
         assert!(o.persist_window);
     }
 
-    /// `CADCRAFT_STENCIL=0` (also `no`, `false`, any case) opens the window without a stencil
+    /// `WULFENITECAD_STENCIL=0` (also `no`, `false`, any case) opens the window without a stencil
     /// buffer, and `1` keeps it on every attempt; unset, blank or anything else starts with one and
     /// lets a failed start drop it.
     #[test]
     fn the_stencil_buffer_follows_cadcraft_stencil() {
         let stencils = |value: Option<&str>| {
-            let vars = crate::env::Env::from_vars(|k| (k == "CADCRAFT_STENCIL").then_some(value).flatten().map(Into::into));
+            let vars = crate::env::Env::from_vars(|k| (k == "WULFENITECAD_STENCIL").then_some(value).flatten().map(Into::into));
             let attempts = crate::renderer::attempts(eframe::wgpu::Backends::DX12, false, vars.stencil);
             attempts.iter().map(|a| a.stencil).collect::<std::collections::BTreeSet<_>>().into_iter().collect::<Vec<_>>()
         };
@@ -978,7 +978,7 @@ mod tests {
         }
         for unset in [None, Some(""), Some("8"), Some("maybe")] {
             assert_eq!(stencils(unset), [false, true], "{unset:?}");
-            let vars = crate::env::Env::from_vars(|k| (k == "CADCRAFT_STENCIL").then_some(unset).flatten().map(Into::into));
+            let vars = crate::env::Env::from_vars(|k| (k == "WULFENITECAD_STENCIL").then_some(unset).flatten().map(Into::into));
             assert!(crate::renderer::attempts(eframe::wgpu::Backends::DX12, false, vars.stencil)[0].stencil, "{unset:?}: the first has one");
         }
     }
@@ -1022,9 +1022,9 @@ mod tests {
     #[test]
     fn the_version_lines_name_the_app_and_its_channel() {
         let nightly = nightly_version_line();
-        assert_eq!(nightly, format!("CADCraft {} (nightly-v1)", super::built_version()));
+        assert_eq!(nightly, format!("WulfeniteCAD {} (nightly-v1)", super::built_version()));
         assert!(!nightly.contains("Nightly "), "the version line must not rename the app: {nightly}");
-        assert_eq!(version_string(), format!("cadcraft {}", cadcraft_engine::build_version()));
+        assert_eq!(version_string(), format!("wulfenitecad {}", cadcraft_engine::build_version()));
     }
 
     /// View ▸ Theme ▸ System on Linux: winit reports no theme, so the desktop's answer stands in;

@@ -1,5 +1,5 @@
 //! Property tests for `vlax-curve-*`: hundreds of random curves of every kind, each function
-//! checked against the others and against independent oracles (CADCraft's own curve lengths and
+//! checked against the others and against independent oracles (WulfeniteCAD's own curve lengths and
 //! MEASURE points, AREA, dense sampling and numeric integration).
 
 #![allow(clippy::unwrap_used)]
@@ -162,7 +162,7 @@ fn lengths_and_measure_points_match_cadcraft_s_own_curves() {
             let kind = random_kind(&mut r, k);
             let e = entity_of(&mut s, kind.clone());
             let c = Curve::of(&e).unwrap_or_else(|| panic!("not a curve: {kind:?}"));
-            // CADCraft's chain leaves out a polyline with no length at all.
+            // WulfeniteCAD's chain leaves out a polyline with no length at all.
             let Some(chain) = Chain::of(&kind) else {
                 assert!(c.length() <= 1e-9, "{kind:?}");
                 continue;

@@ -23,7 +23,7 @@ pub trait Backend {
     fn agent_folders(&mut self) -> Result<Value, String>;
 }
 
-/// A running CADCraft app reached through its loopback control port.
+/// A running WulfeniteCAD app reached through its loopback control port.
 pub struct Remote {
     addr: String,
     conn: Option<(BufReader<TcpStream>, TcpStream)>,
@@ -125,7 +125,7 @@ fn read_reply_line(reader: &mut impl BufRead, reply: &mut String, max: usize) ->
     if n > max && !reply.ends_with('\n') {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidData,
-            format!("reply from the control port is longer than {max} bytes; is that CADCraft's control server?"),
+            format!("reply from the control port is longer than {max} bytes; is that WulfeniteCAD's control server?"),
         ));
     }
     Ok(n)
@@ -209,7 +209,7 @@ impl Remote {
         Err(std::io::Error::new(
             std::io::ErrorKind::TimedOut,
             format!(
-                "CADCraft was opened but its control port {} did not answer; if it was already open without the port, quit it and try again",
+                "WulfeniteCAD was opened but its control port {} did not answer; if it was already open without the port, quit it and try again",
                 self.addr
             ),
         ))
@@ -253,12 +253,12 @@ impl Remote {
             std::io::Error::new(
                 std::io::ErrorKind::PermissionDenied,
                 format!(
-                    "the program listening at {addr} {why}, so nothing was sent to it; is CADCraft running with its control port under this account?"
+                    "the program listening at {addr} {why}, so nothing was sent to it; is WulfeniteCAD running with its control port under this account?"
                 ),
             )
         };
         if self.token().is_none() {
-            return Err(refused(&self.addr, "is not a CADCraft session whose control token this account can read"));
+            return Err(refused(&self.addr, "is not a WulfeniteCAD session whose control token this account can read"));
         }
         let nonce = crate::control_token::new_nonce()?;
         let hello = json!({"method": "hello", "params": {"nonce": nonce}}).to_string();
@@ -274,7 +274,7 @@ impl Remote {
             // The app refuses a connection past its limit before reading anything: say why.
             return Err(match reply.get("error").and_then(Value::as_str) {
                 Some(e) => std::io::Error::other(e.to_string()),
-                None => refused(&self.addr, "did not answer as CADCraft's control server does"),
+                None => refused(&self.addr, "did not answer as WulfeniteCAD's control server does"),
             });
         };
         let holds = |token: Option<&str>| token.is_some_and(|t| crate::control_token::verify_server_proof(t, &nonce, proof));
@@ -293,8 +293,9 @@ impl Remote {
     fn sign_in(&mut self, token: &str) -> std::io::Result<()> {
         use craft_automation::security::{AUTH_METHOD, CHALLENGE_METHOD, ProofRole, generate_nonce, handshake_proof, proof_matches};
         let addr = self.addr.clone();
-        let refused =
-            |why: &str| std::io::Error::new(std::io::ErrorKind::PermissionDenied, format!("CADCraft at {addr} refused the agent connection: {why}"));
+        let refused = |why: &str| {
+            std::io::Error::new(std::io::ErrorKind::PermissionDenied, format!("WulfeniteCAD at {addr} refused the agent connection: {why}"))
+        };
         let client_nonce = generate_nonce().map_err(|e| std::io::Error::other(e.to_string()))?;
         let challenge = self.sign_in_frame(CHALLENGE_METHOD, json!({"clientNonce": client_nonce}))?;
         if challenge.get("ok") != Some(&Value::Bool(true)) {
@@ -305,7 +306,7 @@ impl Remote {
         if !proof_matches(token, ProofRole::Server, &client_nonce, &server_nonce, &server_proof) {
             return Err(std::io::Error::new(
                 std::io::ErrorKind::PermissionDenied,
-                format!("the program on {addr} did not prove it is the CADCraft that published the agent connection; start CADCraft again"),
+                format!("the program on {addr} did not prove it is the WulfeniteCAD that published the agent connection; start WulfeniteCAD again"),
             ));
         }
         let proof = handshake_proof(token, ProofRole::Client, &client_nonce, &server_nonce).map_err(|e| std::io::Error::other(e.to_string()))?;
@@ -330,7 +331,10 @@ impl Remote {
             return Err(std::io::Error::new(std::io::ErrorKind::UnexpectedEof, format!("{addr} closed the connection during the sign-in")));
         }
         serde_json::from_str(&reply).map_err(|_| {
-            std::io::Error::new(std::io::ErrorKind::InvalidData, format!("{addr} did not answer the sign-in; is that CADCraft's agent connection?"))
+            std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                format!("{addr} did not answer the sign-in; is that WulfeniteCAD's agent connection?"),
+            )
         })
     }
     /// On failure the flag says whether the request may already have reached the server.
@@ -392,19 +396,19 @@ fn not_open(addr: &str, e: std::io::Error) -> std::io::Error {
     std::io::Error::new(
         e.kind(),
         format!(
-            "CADCraft is not answering at {addr} ({e}). Open CADCraft with its control port (`--control PORT` or CADCRAFT_CONTROL_PORT), then try again"
+            "WulfeniteCAD is not answering at {addr} ({e}). Open WulfeniteCAD with its control port (`--control PORT` or WULFENITECAD_CONTROL_PORT), then try again"
         ),
     )
 }
 
-/// Open the app with the control port of `addr` (macOS: `open -a CADCraft`).
+/// Open the app with the control port of `addr` (macOS: `open -a WulfeniteCAD`).
 fn launch_app(addr: &str) -> std::io::Result<()> {
     let port = addr.rsplit(':').next().filter(|p| p.parse::<u16>().is_ok()).ok_or_else(|| std::io::Error::other(format!("no port in {addr}")))?;
     if cfg!(target_os = "macos") {
-        let ok = std::process::Command::new("open").args(["-a", "CADCraft", "--args", "--control", port]).status()?.success();
-        if ok { Ok(()) } else { Err(std::io::Error::other("could not open CADCraft (is it in Applications?)")) }
+        let ok = std::process::Command::new("open").args(["-a", "WulfeniteCAD", "--args", "--control", port]).status()?.success();
+        if ok { Ok(()) } else { Err(std::io::Error::other("could not open WulfeniteCAD (is it in Applications?)")) }
     } else {
-        Err(std::io::Error::other(format!("CADCraft is not running; start it with `cadcraft --control {port}`")))
+        Err(std::io::Error::other(format!("WulfeniteCAD is not running; start it with `cadcraft --control {port}`")))
     }
 }
 
@@ -485,7 +489,7 @@ impl Remote {
                 self.sign_and_send(req).map_err(|(e, sent)| {
                     self.token = None;
                     self.conn = None;
-                    if sent && !is_read_only(method) { maybe_applied(&self.addr, method, &e) } else { format!("CADCraft at {}: {e}", self.addr) }
+                    if sent && !is_read_only(method) { maybe_applied(&self.addr, method, &e) } else { format!("WulfeniteCAD at {}: {e}", self.addr) }
                 })?
             }
         };
@@ -497,7 +501,7 @@ impl Remote {
 
 /// The error for a mutation that may have reached the app but whose reply was lost.
 fn maybe_applied(addr: &str, method: &str, e: &std::io::Error) -> String {
-    format!("CADCraft at {addr}: {e}; the reply was lost, so `{method}` may or may not have been applied. Inspect the drawing first")
+    format!("WulfeniteCAD at {addr}: {e}; the reply was lost, so `{method}` may or may not have been applied. Inspect the drawing first")
 }
 
 /// An `unauthorized` reply (the app also closes the connection).
@@ -537,7 +541,7 @@ impl Backend for Remote {
             }
             // A timeout says whether the request can still have run (#345).
             Err(match v.get("state").and_then(Value::as_str) {
-                Some("not-run") => format!("{e}: CADCraft did not start `{method}` and won't; it is safe to send again"),
+                Some("not-run") => format!("{e}: WulfeniteCAD did not start `{method}` and won't; it is safe to send again"),
                 Some("may-have-run") => format!("{e}: `{method}` may or may not have been applied. Inspect the drawing first"),
                 _ => e.to_string(),
             })
@@ -549,15 +553,15 @@ impl Backend for Remote {
     /// What this backend talks to, for messages.
     fn describe(&self) -> String {
         if self.handshake.is_some() {
-            format!("the open CADCraft window at {}", self.addr)
+            format!("the open WulfeniteCAD window at {}", self.addr)
         } else {
-            format!("connected to CADCraft at {}", self.addr)
+            format!("connected to WulfeniteCAD at {}", self.addr)
         }
     }
     /// The window's agent server holds requests to Options › AI Agents' folders; `--control` to none.
     fn agent_folders(&mut self) -> Result<Value, String> {
         if self.handshake.is_some() {
-            return Err("the window holds agents to the folders of Options › AI Agents; `cadcraft-cli mcp` answers `agent_folders` for it".into());
+            return Err("the window holds agents to the folders of Options › AI Agents; `wulfenitecad-cli mcp` answers `agent_folders` for it".into());
         }
         Ok(crate::live::folders_reply(&craft_control::agents::AgentFolders::default(), false))
     }
@@ -749,7 +753,7 @@ impl Backend for Headless {
     }
     /// What this backend talks to, for messages.
     fn describe(&self) -> String {
-        "headless CADCraft session".into()
+        "headless WulfeniteCAD session".into()
     }
     /// The automation roots it runs in, if any.
     fn agent_folders(&mut self) -> Result<Value, String> {

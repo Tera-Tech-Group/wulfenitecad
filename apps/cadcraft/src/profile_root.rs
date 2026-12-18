@@ -1,4 +1,4 @@
-//! CADCraft's `craft-nightly` isolation specification: stable paths, environment fence,
+//! WulfeniteCAD's `craft-nightly` isolation specification: stable paths, environment fence,
 //! portable-mode markers, folder-only entries, and platform-specific forbidden roots.
 
 use std::ffi::OsString;
@@ -8,20 +8,20 @@ use craft_nightly::AppProfileSpec;
 
 use crate::portable::PORTABLE_MARKER;
 
-pub const APP_ID: &str = "cadcraft";
+pub const APP_ID: &str = "wulfenitecad";
 
 /// The app id eframe derives stable's storage folder from (`main.rs` `persistence_path`).
-const STABLE_PACKAGE_ID: &str = "ai.storyteller.cadcraft";
+const STABLE_PACKAGE_ID: &str = "studio.norite.wulfenitecad";
 
 /// The app id of the nightly bundle (`packaging/linux/flatpak-bundle.sh`).
-const NIGHTLY_PACKAGE_ID: &str = "ai.storyteller.cadcraft.nightly";
+const NIGHTLY_PACKAGE_ID: &str = "studio.norite.wulfenitecad.nightly";
 
-const STABLE_DIR_NAMES: &[&str] = &["CADCraft", "cadcraft"];
-const FORBIDDEN_ENV_VARS: &[&str] = &["CADCRAFT_CONFIG_DIR"];
+const STABLE_DIR_NAMES: &[&str] = &["WulfeniteCAD", "wulfenitecad"];
+const FORBIDDEN_ENV_VARS: &[&str] = &["WULFENITECAD_CONFIG_DIR"];
 const PORTABLE_MARKERS: &[&str] = &[PORTABLE_MARKER];
 const FOLDER_ONLY_ENTRIES: &[&str] = &["autosave", "logs", "support", "single-instance", "plotters", "crash-reports"];
 
-/// Builds CADCraft's `craft-nightly` isolation specification from the current process environment.
+/// Builds WulfeniteCAD's `craft-nightly` isolation specification from the current process environment.
 pub fn spec() -> AppProfileSpec {
     spec_with_env(|key| std::env::var_os(key))
 }
@@ -29,7 +29,7 @@ pub fn spec() -> AppProfileSpec {
 fn spec_with_env(env: impl Fn(&str) -> Option<OsString>) -> AppProfileSpec {
     AppProfileSpec {
         app_id: APP_ID,
-        display_name: "CADCraft",
+        display_name: "WulfeniteCAD",
         stable_dir_names: STABLE_DIR_NAMES,
         stable_package_id: STABLE_PACKAGE_ID,
         nightly_package_id: NIGHTLY_PACKAGE_ID,
@@ -45,30 +45,30 @@ fn extra_forbidden_roots(env: &impl Fn(&str) -> Option<OsString>) -> Vec<PathBuf
     let mut roots = Vec::new();
     #[cfg(target_os = "windows")]
     {
-        // The MSI's per-machine install folder (`cadcraft.wxs`).
+        // The MSI's per-machine install folder (`wulfenitecad.wxs`).
         for key in ["ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"] {
             if let Some(base) = non_empty_abs(env, key) {
-                roots.push(base.join("ArtCraft").join("CADCraft"));
+                roots.push(base.join("Norite").join("WulfeniteCAD"));
             }
         }
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
-        roots.extend(["/usr/bin/cadcraft", "/usr/local/bin/cadcraft", "/opt/cadcraft"].map(PathBuf::from));
+        roots.extend(["/usr/bin/wulfenitecad", "/usr/local/bin/wulfenitecad", "/opt/wulfenitecad"].map(PathBuf::from));
         // The stable Flatpak keeps its data in its own per-app folder.
         if let Some(home) = non_empty_abs(env, "HOME") {
-            roots.push(home.join(".var/app/ai.storyteller.cadcraft"));
+            roots.push(home.join(".var/app/studio.norite.wulfenitecad"));
         }
     }
     #[cfg(target_os = "macos")]
     {
         if let Some(home) = non_empty_abs(env, "HOME") {
             let library = home.join("Library");
-            roots.push(library.join("Preferences/ai.storyteller.cadcraft.plist"));
-            roots.push(library.join("Saved Application State/ai.storyteller.cadcraft.savedState"));
-            roots.push(home.join("Applications/CADCraft.app"));
+            roots.push(library.join("Preferences/studio.norite.wulfenitecad.plist"));
+            roots.push(library.join("Saved Application State/studio.norite.wulfenitecad.savedState"));
+            roots.push(home.join("Applications/WulfeniteCAD.app"));
         }
-        roots.push(PathBuf::from("/Applications/CADCraft.app"));
+        roots.push(PathBuf::from("/Applications/WulfeniteCAD.app"));
     }
     roots
 }
@@ -130,8 +130,10 @@ mod tests {
 
         let s = spec_with_env(|key| env.get(key).cloned());
         assert_eq!(s.app_id, APP_ID);
-        assert_eq!(s.display_name, "CADCraft");
+        assert_eq!(s.display_name, "WulfeniteCAD");
         assert_eq!(s.stable_dir_names, STABLE_DIR_NAMES);
+        assert!(STABLE_DIR_NAMES.iter().all(|name| *name != "CADCraft" && *name != "cadcraft"));
+        assert!(FORBIDDEN_ENV_VARS.iter().all(|name| *name != "CADCRAFT_CONFIG_DIR"));
         assert_eq!(s.stable_package_id, STABLE_PACKAGE_ID);
         assert_eq!(s.nightly_package_id, NIGHTLY_PACKAGE_ID);
         assert_eq!(s.profile_root_env, None);
@@ -140,22 +142,23 @@ mod tests {
         assert_eq!(s.folder_only_entries, FOLDER_ONLY_ENTRIES);
 
         #[cfg(target_os = "windows")]
-        assert!(s.extra_forbidden_roots.contains(&PathBuf::from(r"C:\Program Files\ArtCraft\CADCraft")));
+        assert!(s.extra_forbidden_roots.contains(&PathBuf::from(r"C:\Program Files\Norite\WulfeniteCAD")));
         #[cfg(all(unix, not(target_os = "macos")))]
         {
-            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/usr/bin/cadcraft")));
-            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/usr/local/bin/cadcraft")));
-            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/opt/cadcraft")));
-            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/.var/app/ai.storyteller.cadcraft")));
+            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/usr/bin/wulfenitecad")));
+            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/usr/local/bin/wulfenitecad")));
+            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/opt/wulfenitecad")));
+            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/.var/app/studio.norite.wulfenitecad")));
         }
         #[cfg(target_os = "macos")]
         {
-            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Library/Preferences/ai.storyteller.cadcraft.plist")));
+            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Library/Preferences/studio.norite.wulfenitecad.plist")));
             assert!(
-                s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Library/Saved Application State/ai.storyteller.cadcraft.savedState"))
+                s.extra_forbidden_roots
+                    .contains(&PathBuf::from("/home/tester/Library/Saved Application State/studio.norite.wulfenitecad.savedState"))
             );
-            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Applications/CADCraft.app")));
-            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/Applications/CADCraft.app")));
+            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/home/tester/Applications/WulfeniteCAD.app")));
+            assert!(s.extra_forbidden_roots.contains(&PathBuf::from("/Applications/WulfeniteCAD.app")));
         }
     }
 

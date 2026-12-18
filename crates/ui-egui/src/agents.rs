@@ -1,9 +1,9 @@
 //! Agents in the open window. While the ArtCraft Launcher's switch (Settings › AI agents) lets agents
-//! use CADCraft, the app serves its control channel on loopback for them, with a token kept in its
-//! settings folder, and publishes where in `agent-connection.json` beside it; `cadcraft-cli mcp`
+//! use WulfeniteCAD, the app serves its control channel on loopback for them, with a token kept in its
+//! settings folder, and publishes where in `agent-connection.json` beside it; `wulfenitecad-cli mcp`
 //! reads that file on every tool call. When the switch turns off, the server stops and the file
 //! goes, without a restart. The link, the switch and the Agents page are the framework's
-//! (`craft_automation::agents`, `craft_automation::ui::agents`); CADCraft runs the requests through
+//! (`craft_automation::agents`, `craft_automation::ui::agents`); WulfeniteCAD runs the requests through
 //! its own control methods ([`crate::control::handle`]), held to the agent folders of Options › AI
 //! Agents ([`Agents::roots`]), as the headless server is held to its automation roots.
 //!
@@ -33,11 +33,11 @@ pub struct Agents {
     /// Where the agent settings are saved; `None`: nowhere (no settings folder).
     settings_dir: Option<PathBuf>,
     settings: AgentSettings,
-    /// The default agent folder for an empty folder setting, `Documents/ArtCraft/Agents/CADCraft`.
+    /// The default agent folder for an empty folder setting, `Documents/ArtCraft/Agents/WulfeniteCAD`.
     default_folder: Option<PathBuf>,
     /// What agent requests may read and write, from the settings' folders.
     roots: Arc<AutomationRoots>,
-    /// Another CADCraft window with the same settings folder serves agents: this one waits, and
+    /// Another WulfeniteCAD window with the same settings folder serves agents: this one waits, and
     /// takes over once that window has closed ([`Self::sync`]).
     other_window: bool,
     /// When the last look for another window was, and how often to look.
@@ -56,7 +56,7 @@ pub struct Agents {
 /// How often a window that waits for another one looks whether that one has closed.
 const LOOK_EVERY: Duration = Duration::from_secs(2);
 
-/// Whether another running CADCraft window has published the agent connection in `dir`: one this
+/// Whether another running WulfeniteCAD window has published the agent connection in `dir`: one this
 /// window must not replace, or closing it would leave that window unreachable.
 fn other_window_serves(dir: &Path) -> bool {
     use craft_control::agents::{PROBE_TIMEOUT, probe, read_connection};
@@ -78,7 +78,7 @@ impl Default for Agents {
             other_window: false,
             looked: None,
             look_every: LOOK_EVERY,
-            app: format!("CADCraft {}", cadcraft_engine::build_version()),
+            app: format!("WulfeniteCAD {}", cadcraft_engine::build_version()),
             page_tainted: false,
             page_frame: None,
         }
@@ -95,7 +95,7 @@ impl Agents {
             switch: Some(switch),
             settings_dir,
             settings,
-            default_folder: craft_control::agents::default_folder("CADCraft"),
+            default_folder: craft_control::agents::default_folder("WulfeniteCAD"),
             ..Agents::default()
         }
     }
@@ -128,7 +128,7 @@ impl Agents {
             status.port = Some(port);
         } else if self.other_window && status.port.is_none() {
             status.problem =
-                Some(LinkProblem::App("Another CADCraft window takes the agents; this one takes over when that window closes.".to_string()));
+                Some(LinkProblem::App("Another WulfeniteCAD window takes the agents; this one takes over when that window closes.".to_string()));
         }
         status
     }
@@ -138,9 +138,9 @@ impl Agents {
         self.switch.as_ref().is_some_and(AgentSwitch::mcp_flag)
     }
 
-    /// Whether the launcher's switch lets agents use CADCraft now.
+    /// Whether the launcher's switch lets agents use WulfeniteCAD now.
     pub fn allowed(&self) -> bool {
-        // CADCraft had no consent of its own before the switch.
+        // WulfeniteCAD had no consent of its own before the switch.
         self.switch.as_ref().is_some_and(|switch| switch.allows(false))
     }
 
@@ -149,7 +149,7 @@ impl Agents {
         &self.settings
     }
 
-    /// Options › AI Agents changed: save the settings for `cadcraft-cli mcp` too. The next
+    /// Options › AI Agents changed: save the settings for `wulfenitecad-cli mcp` too. The next
     /// [`Self::sync`] applies them (another port, other folders). No command reaches this, and
     /// while agent folders are in force (an agent request, or the frames that handle input an agent
     /// queued, `CadApp::agent_input_roots`) it refuses, so an agent can't widen its own folders by
@@ -162,13 +162,13 @@ impl Agents {
         }
         if cadcraft_engine::file_access::current().is_some() {
             return Err(
-                "The AI Agents settings can't be saved while an AI agent's work is running in CADCraft; save them again once it has finished"
+                "The AI Agents settings can't be saved while an AI agent's work is running in WulfeniteCAD; save them again once it has finished"
                     .to_string(),
             );
         }
         let saved = match &self.settings_dir {
             Some(dir) => agent_settings::save(dir, &settings).map_err(|e| format!("couldn't save the agent settings: {e}")),
-            None => Err("couldn't save the agent settings: CADCraft has no settings folder".to_string()),
+            None => Err("couldn't save the agent settings: WulfeniteCAD has no settings folder".to_string()),
         };
         self.settings = settings;
         saved
@@ -281,7 +281,7 @@ mod tests {
     fn the_link_follows_the_switch_and_hands_requests_to_the_app() {
         let dir = temp("switch");
         let ctx = egui::Context::default();
-        let link = AgentLink::new(Some(dir.clone()), "CADCraft test");
+        let link = AgentLink::new(Some(dir.clone()), "WulfeniteCAD test");
         let mut agents = Agents::new(link, AgentSwitch::fixed(true, true), Some(dir.clone())).with_default_folder(Some(dir.join("agents")));
         assert!(agents.sync(&ctx).is_empty());
         let port = agents.status().port.expect("listening while the switch allows");
@@ -317,7 +317,7 @@ mod tests {
         let dir = temp("two-windows");
         let ctx = egui::Context::default();
         let window = || {
-            Agents::new(AgentLink::new(Some(dir.clone()), "CADCraft test"), AgentSwitch::fixed(true, true), Some(dir.clone()))
+            Agents::new(AgentLink::new(Some(dir.clone()), "WulfeniteCAD test"), AgentSwitch::fixed(true, true), Some(dir.clone()))
                 .with_default_folder(Some(dir.join("agents")))
                 .look_every(Duration::ZERO)
         };
@@ -349,7 +349,7 @@ mod tests {
         let dir = temp("race");
         let ctx = egui::Context::default();
         let window = || {
-            Agents::new(AgentLink::new(Some(dir.clone()), "CADCraft test"), AgentSwitch::fixed(true, true), Some(dir.clone()))
+            Agents::new(AgentLink::new(Some(dir.clone()), "WulfeniteCAD test"), AgentSwitch::fixed(true, true), Some(dir.clone()))
                 .with_default_folder(Some(dir.join("agents")))
                 .look_every(Duration::ZERO)
         };
@@ -376,7 +376,7 @@ mod tests {
         let dir = temp("schedule");
         let ctx = egui::Context::default();
         let every = Duration::from_secs(30);
-        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "CADCraft test"), AgentSwitch::fixed(true, true), Some(dir.clone()))
+        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "WulfeniteCAD test"), AgentSwitch::fixed(true, true), Some(dir.clone()))
             .with_default_folder(Some(dir.join("agents")))
             .look_every(every);
         // Idle frames first: a fresh context asks for a few of its own.
@@ -411,7 +411,7 @@ mod tests {
     #[test]
     fn a_tab_an_agent_used_saves_nothing_until_shown_afresh() {
         let dir = temp("taint");
-        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "CADCraft test"), AgentSwitch::fixed(true, true), Some(dir.clone()));
+        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "WulfeniteCAD test"), AgentSwitch::fixed(true, true), Some(dir.clone()));
         let mut wider = agents.settings().clone();
         wider.read_root = "/".into();
         agents.page_shown(1);
@@ -431,7 +431,7 @@ mod tests {
     #[test]
     fn agents_cannot_change_the_agent_settings() {
         let dir = temp("refuse");
-        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "CADCraft test"), AgentSwitch::fixed(true, true), Some(dir.clone()));
+        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "WulfeniteCAD test"), AgentSwitch::fixed(true, true), Some(dir.clone()));
         let mut wider = agents.settings().clone();
         wider.write_root = "/".into();
         let roots = AutomationRoots::none();
@@ -443,12 +443,12 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
-    /// Without the suite's `AI-MCP` flag CADCraft takes no agents this way: it had no consent of
+    /// Without the suite's `AI-MCP` flag WulfeniteCAD takes no agents this way: it had no consent of
     /// its own before the launcher's switch.
     #[test]
     fn without_the_flag_nothing_listens() {
         let dir = temp("no-flag");
-        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "CADCraft test"), AgentSwitch::fixed(false, true), Some(dir.clone()));
+        let mut agents = Agents::new(AgentLink::new(Some(dir.clone()), "WulfeniteCAD test"), AgentSwitch::fixed(false, true), Some(dir.clone()));
         agents.sync(&egui::Context::default());
         assert_eq!(agents.status().port, None);
         assert!(read_connection(&dir).unwrap().is_none());
@@ -456,7 +456,7 @@ mod tests {
     }
 
     /// Agent requests are held to the agent folders, and a new folder in Options › AI Agents applies
-    /// while the link runs; what the dialog saves is what `cadcraft-cli mcp` reads.
+    /// while the link runs; what the dialog saves is what `wulfenitecad-cli mcp` reads.
     #[test]
     fn agent_requests_are_held_to_the_agent_folders() {
         use cadcraft_engine::file_access::{check_read, check_write, confine};
@@ -465,7 +465,7 @@ mod tests {
         std::fs::create_dir_all(&inbox).unwrap();
         std::fs::create_dir_all(&other).unwrap();
         let ctx = egui::Context::default();
-        let link = AgentLink::new(Some(dir.clone()), "CADCraft test");
+        let link = AgentLink::new(Some(dir.clone()), "WulfeniteCAD test");
         let mut agents = Agents::new(link, AgentSwitch::fixed(true, true), Some(dir.clone())).with_default_folder(Some(inbox.clone()));
         agents.sync(&ctx);
         let roots = agents.roots();

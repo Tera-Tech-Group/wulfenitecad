@@ -412,7 +412,7 @@ fn a_click_in_the_drawing_takes_the_keyboard_from_a_button() {
     assert_eq!(running(&h), Some("line"));
 }
 
-/// The focused drawing leaves the shortcuts and the system clipboard to CADCraft, as with nothing focused.
+/// The focused drawing leaves the shortcuts and the system clipboard to WulfeniteCAD, as with nothing focused.
 #[test]
 fn shortcuts_and_paste_work_with_the_drawing_focused() {
     let mut h = harness();

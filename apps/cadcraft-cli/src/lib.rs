@@ -1,5 +1,5 @@
-//! `cadcraft-cli`: headless CADCraft. The subcommands and their options are the clap types in
-//! `args.rs`; `cadcraft-cli --help` lists them.
+//! `wulfenitecad-cli`: headless WulfeniteCAD. The subcommands and their options are the clap types in
+//! `args.rs`; `wulfenitecad-cli --help` lists them.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 
 use std::ffi::OsString;
@@ -151,7 +151,7 @@ mod tests {
     use cadcraft_engine::geom::{Bounds2, Vec2};
 
     fn scratch_dir(tag: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("cadcraft-cli-{tag}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("wulfenitecad-cli-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("create scratch dir");
         dir
@@ -331,7 +331,7 @@ mod tests {
 
     #[test]
     fn run_export_honours_zoom() {
-        let dir = std::env::temp_dir().join(format!("cadcraft-cli-165-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("wulfenitecad-cli-165-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = |n: &str| dir.join(n).to_string_lossy().to_string();
         let run_svg = |extra: &[&str], out: &str| -> String {

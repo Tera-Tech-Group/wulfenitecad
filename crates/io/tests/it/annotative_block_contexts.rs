@@ -409,7 +409,7 @@ fn a_reference_s_contexts_follow_it_when_it_is_moved_turned_and_scaled() {
     assert_eq!(ctx.len(), 2);
 }
 
-/// A reference's annotation contexts as CADCraft's model keeps them: (scale's SCALE handle,
+/// A reference's annotation contexts as WulfeniteCAD's model keeps them: (scale's SCALE handle,
 /// rotation, x scale) of each, by the order kept.
 fn kept_contexts(d: &Drawing) -> Vec<(f64, f64)> {
     let num = |o: &cadcraft_doc::foreign::ForeignObject, c: i32| {
@@ -470,7 +470,7 @@ fn a_context_whose_scale_was_deleted_is_not_written() {
 
 #[test]
 fn an_annotative_reference_s_contexts_follow_its_scales() {
-    // CADCraft's model makes the reference annotative at 1:5 and a new 1:2 (1:1 no longer):
+    // WulfeniteCAD's model makes the reference annotative at 1:5 and a new 1:2 (1:1 no longer):
     // the 1:1 contexts go, 1:2 ones are made from the default 1:5 ones, scaled 2/5 about the
     // reference's insertion point.
     let mut d = read();

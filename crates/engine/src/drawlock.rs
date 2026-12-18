@@ -8,7 +8,7 @@
 //!
 //! A lock only informs: opening a drawing someone else has open says so on the command line and
 //! in the status bar, and the drawing opens anyway (their lock stays theirs). Only lock files of
-//! this app instance are ever deleted. The format is CADCraft's own (JSON), not AutoCAD's `.dwl`.
+//! this app instance are ever deleted. The format is WulfeniteCAD's own (JSON), not AutoCAD's `.dwl`.
 
 use std::path::{Path, PathBuf};
 

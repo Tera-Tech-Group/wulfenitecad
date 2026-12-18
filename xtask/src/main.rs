@@ -17,7 +17,8 @@ const USAGE: &str = "\
 usage: cargo xtask <command>
 
 commands:
-  assets          check that every icon/image/font/asset is attributed in ATTRIBUTION.md
+  assets [--write] check that every icon/image/font/asset is attributed in ATTRIBUTION.md
+                  --write refreshes ATTRIBUTION.toml SHA-256 entries for those paths
   layers          enforce the crate dependency layering (plan/architecture.md §3)
   wasm            cargo check --target wasm32-unknown-unknown for the wasm-safe crates
   test            cargo nextest run (cargo test without nextest) plus the doctests
@@ -26,7 +27,7 @@ commands:
   corpus [DIR] [--out DIR] [--keep-saved] [--same-format] [--baseline FILE [--update-baseline | --baseline-exact]]
                   open -> save -> reopen every DXF/DWG of a real-file corpus (DIR, default
                   $CADCRAFT_CORPUS_DIR or ../cadcraft-corpus) and write report.md + report.json
-                  (default DIR/report); runs `cadcraft-cli roundtrip` in release mode. With --baseline FILE it
+                  (default DIR/report); runs `wulfenitecad-cli roundtrip` in release mode. With --baseline FILE it
                   fails when a file does worse than the baseline says (--update-baseline rewrites it)
   stats [--exact] count tests and lines per crate (--exact: ask the test harness via `-- --list`)
   parity          recompute the AutoCAD menu-breadth checklist in docs/parity-checklist.md
@@ -38,7 +39,7 @@ fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let rest: Vec<&str> = args.iter().skip(1).map(String::as_str).collect();
     let result = match args.first().map(String::as_str) {
-        Some("assets") => assets::run(&root()),
+        Some("assets") => assets::run(&root(), &rest),
         Some("layers") => cmd_layers(),
         Some("wasm") => cmd_wasm(),
         Some("test") => cmd_test(),
@@ -205,7 +206,7 @@ fn cmd_ci() -> Result<(), String> {
         ),
         ("test", Box::new(cmd_test)),
         ("i18n", Box::new(cmd_i18n)),
-        ("assets", Box::new(|| assets::run(&root()))),
+        ("assets", Box::new(|| assets::run(&root(), &[]))),
         ("layers", Box::new(cmd_layers)),
         ("wasm", Box::new(cmd_wasm)),
     ];
@@ -232,7 +233,7 @@ fn cmd_ci() -> Result<(), String> {
 /// `corpus [DIR] [options]`: the round-trip report over a real-file corpus (gaps FF1, FF5). The
 /// corpus lives outside this repo (storytold/cadcraft-corpus); its files are never committed here.
 fn cmd_corpus(args: &[&str]) -> Result<(), String> {
-    // `cadcraft-cli` runs from the repository root: relative paths are made absolute against the
+    // `wulfenitecad-cli` runs from the repository root: relative paths are made absolute against the
     // folder `cargo xtask` was run from first, so they mean what the user typed.
     let here = std::env::current_dir().map_err(|e| format!("current folder: {e}"))?;
     let mut pass: Vec<String> = Vec::new();
@@ -278,6 +279,6 @@ fn cmd_corpus(args: &[&str]) -> Result<(), String> {
     }
     let dir = dir.display().to_string();
     let mut c = cargo();
-    c.args(["run", "--release", "-q", "-p", "cadcraft-cli", "--", "roundtrip", &dir]).args(&pass);
-    run(c, &format!("cadcraft-cli roundtrip {dir} {}", pass.join(" ")))
+    c.args(["run", "--release", "-q", "-p", "wulfenitecad-cli", "--", "roundtrip", &dir]).args(&pass);
+    run(c, &format!("wulfenitecad-cli roundtrip {dir} {}", pass.join(" ")))
 }

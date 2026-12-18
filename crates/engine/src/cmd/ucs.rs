@@ -3,7 +3,7 @@
 //! UCS sets the current UCS of the space commands act on: by an origin and points on the new X
 //! axis and XY plane (the default option), World, Previous, NAmed (Restore, Save, Delete, `?`),
 //! OBject (lined up with an object), View and Z (a turn about Z). X, Y, ZAxis and Face tilt the
-//! UCS out of the XY plane, which CADCraft doesn't draw in yet; they say so. A UCS change is part
+//! UCS out of the XY plane, which WulfeniteCAD doesn't draw in yet; they say so. A UCS change is part
 //! of the command's undo step, as an edit is.
 
 use cadcraft_doc::{Drawing, EntityKind, Space, Ucs};

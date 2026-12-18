@@ -12,7 +12,7 @@
 //!
 //! The PDF is the one the PDF plotter wrote for the chosen paper, so it is always sent unscaled:
 //! the plot's scale is already applied. The parsers take text, so they are tested without a
-//! printer. The PPD reading comes from storytold/cadcraft#755 by aldozar.
+//! printer. The PPD reading comes from Tera-Tech-Group/wulfenitecad#755 by aldozar.
 
 use cadcraft_doc::{DevicePaper, Orientation, PlotOutput, PlotterConfig};
 

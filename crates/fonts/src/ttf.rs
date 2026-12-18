@@ -584,11 +584,11 @@ fn shx_dirs(_dirs: &[PathBuf]) -> Vec<PathBuf> {
     Vec::new()
 }
 
-/// A font file CADCraft can use, for font lists.
+/// A font file WulfeniteCAD can use, for font lists.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct FontFile {
     /// The name a text style stores: the file name (`arial.ttf`), or the name of a font built
-    /// into CADCraft.
+    /// into WulfeniteCAD.
     pub name: String,
     /// The family name inside the file, read for fonts in the user's folders.
     pub family: Option<String>,
@@ -596,7 +596,7 @@ pub struct FontFile {
     pub user: bool,
 }
 
-/// The fonts CADCraft can use: those in the user's folders first (with their family names),
+/// The fonts WulfeniteCAD can use: those in the user's folders first (with their family names),
 /// then the installed and built-in ones, by name.
 pub fn installed() -> Vec<FontFile> {
     /// Fonts whose family name is read for the list.
@@ -628,11 +628,11 @@ pub fn installed() -> Vec<FontFile> {
         .collect()
 }
 
-/// Whether a text style font is drawn as named: a font CADCraft found, or its own stroke font.
+/// Whether a text style font is drawn as named: a font WulfeniteCAD found, or its own stroke font.
 /// Other names (an SHX file, a missing TTF) are drawn with a substitute ([`crate::TextFont::resolve`]).
 pub fn available(name: &str) -> bool {
     let k = key(name);
-    // The built-in stroke font is CADCraft's own stand-in for the basic stroke fonts.
+    // The built-in stroke font is WulfeniteCAD's own stand-in for the basic stroke fonts.
     let stand_in = matches!(k.trim_end_matches(".shx"), "txt" | "simplex" | "romans");
     k.is_empty() || stand_in || k == crate::BUILTIN_FONT.to_ascii_lowercase() || crate::shx::find(name).is_some() || find(name).is_some()
 }
@@ -1268,7 +1268,7 @@ pub fn descent_ratio(face: &Face) -> Option<f64> {
     (r.is_finite() && r > 0.0 && descent < 2.0 * f64::from(UPEM)).then_some(r)
 }
 
-/// Cap heights the installation pins for metric-compatible substitutes, from `CADCRAFT_CAP_HEIGHT`
+/// Cap heights the installation pins for metric-compatible substitutes, from `WULFENITECAD_CAP_HEIGHT`
 /// (`LiberationSans=715.8;LiberationSans-Bold=715.8`): a substitute keeps the advance widths of
 /// the font it stands in for but not its cap height, so scaling by the substitute's own OS/2
 /// value draws text the size of the substitute, not of the requested font. Each entry names a
@@ -1276,7 +1276,7 @@ pub fn descent_ratio(face: &Face) -> Option<f64> {
 /// height of the "A" of the font it replaces, not of its own.
 fn cap_height_overrides() -> &'static HashMap<String, f64> {
     static OVERRIDES: OnceLock<HashMap<String, f64>> = OnceLock::new();
-    OVERRIDES.get_or_init(|| parse_cap_height_overrides(&std::env::var("CADCRAFT_CAP_HEIGHT").unwrap_or_default()))
+    OVERRIDES.get_or_init(|| parse_cap_height_overrides(&std::env::var("WULFENITECAD_CAP_HEIGHT").unwrap_or_default()))
 }
 
 /// Parse a `Name=height;…` list; entries without a name or with a height below 1 unit or not
@@ -1324,7 +1324,7 @@ fn a_outline_top(f: &FontRef) -> Option<f64> {
 }
 
 /// Cap height of a font in font units at 1000 units per em, which is what a text's height is:
-/// the value `CADCRAFT_CAP_HEIGHT` pins for this font's PostScript name, else the top of the
+/// the value `WULFENITECAD_CAP_HEIGHT` pins for this font's PostScript name, else the top of the
 /// outline of its "A" (#4123), else the OS/2 value, else the
 /// height of its "H", else an estimate from the ascent.
 fn cap_height(f: &FontRef) -> f64 {
@@ -1872,7 +1872,7 @@ mod cap_height_override_tests {
     /// estimate from the ascent (the synthetic faces in `tests/ttf_cap_height.rs` pin each step
     /// and what differs between them; this reads a real face when one is installed). Uses the first of
     /// these common fonts that is installed (Windows, macOS and Linux each have one); skips
-    /// without any. No override is in play: `CADCRAFT_CAP_HEIGHT` names other faces, and the
+    /// without any. No override is in play: `WULFENITECAD_CAP_HEIGHT` names other faces, and the
     /// test binary's env is read once — a face this test does not name stays unoverridden.
     #[test]
     fn cap_height_without_an_override_follows_the_fallback_chain() {
@@ -2074,7 +2074,7 @@ mod scan_tests {
         let env = craft_font_catalog::FontEnv {
             os: craft_font_catalog::Os::Unix,
             home: Some(home.clone()),
-            xdg_data_home: Some(home.join(".var/app/ai.storyteller.cadcraft/data")),
+            xdg_data_home: Some(home.join(".var/app/studio.norite.wulfenitecad/data")),
             flatpak: true,
             ..Default::default()
         };
@@ -2088,7 +2088,7 @@ mod scan_tests {
         // Outside a Flatpak, XDG_DATA_HOME is the user's own data folder.
         let mut dirs = Vec::new();
         add_font_store(&mut dirs, &craft_font_catalog::FontEnv { flatpak: false, ..env.clone() }, Some(host));
-        assert_eq!(dirs, vec![home.join(".var/app/ai.storyteller.cadcraft/data/craft-fonts")]);
+        assert_eq!(dirs, vec![home.join(".var/app/studio.norite.wulfenitecad/data/craft-fonts")]);
     }
 
     #[cfg(unix)]

@@ -16,7 +16,7 @@ pub const MAX_XDATA_STRING: usize = 255;
 /// Longest binary chunk (group 1004), in bytes.
 pub const MAX_XDATA_CHUNK: usize = 127;
 
-/// Applications whose xdata CADCraft writes itself, from its own model, when a drawing is saved.
+/// Applications whose xdata WulfeniteCAD writes itself, from its own model, when a drawing is saved.
 /// It is never kept as an entity's raw xdata (the reader models it) and can't be set as such:
 /// a copy written beside the generated data would contradict it.
 pub const RESERVED_XDATA_APPS: &[&str] = &["CADCRAFT", "ACADANNOTATIVE", "ACCMTRANSPARENCY", "ACAECLAYERSTANDARD"];

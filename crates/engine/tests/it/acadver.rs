@@ -7,7 +7,7 @@ use cadcraft_engine::lisp::value::Value;
 use serde_json::json;
 
 /// The release text `getvar` and `(getvar "ACADVER")` report.
-const RELEASE: &str = "24.3s (CADCraft)";
+const RELEASE: &str = "24.3s (WulfeniteCAD)";
 
 /// A 2000 DXF (`$ACADVER` `AC1015`) holding one line.
 const DXF: &str = "0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1015\n0\nENDSEC\n\

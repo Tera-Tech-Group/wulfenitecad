@@ -1,6 +1,6 @@
 //! Proxy graphics name layers by their index in the file's LAYER table (#3094). AutoCAD keeps
 //! layers that only proxy graphics use, but saves the graphics with their old indices after
-//! PURGE removed a layer before them, which moves the graphics to other layers; CADCraft turns the
+//! PURGE removed a layer before them, which moves the graphics to other layers; WulfeniteCAD turns the
 //! indices into the written table's on save. Linetype indices (the LTYPE table without ByBlock
 //! and ByLayer) follow it the same way.
 
@@ -99,7 +99,7 @@ fn indices_resolve_in_the_files_table_and_one_past_it_keeps_the_layer() {
 }
 
 /// AutoCAD's PURGE removes A_LEER and Defpoints and keeps the two layers the graphics use; saved
-/// as AutoCAD saves it, indices 3 and 4 would point past the three-entry table. CADCraft writes
+/// as AutoCAD saves it, indices 3 and 4 would point past the three-entry table. WulfeniteCAD writes
 /// them as 1 and 2.
 #[test]
 fn removing_a_layer_before_the_ones_the_graphics_use_keeps_them_on_save() {

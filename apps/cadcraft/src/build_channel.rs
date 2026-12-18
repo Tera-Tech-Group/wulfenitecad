@@ -42,7 +42,7 @@ pub fn built_version(nightly: bool, crate_version: &str, feed_identity: Option<&
     }
 }
 pub fn windows_icon_path(nightly: bool) -> &'static str {
-    if nightly { "../../assets/app-icon/cadcraft-nightly.ico" } else { "../../assets/app-icon/cadcraft.ico" }
+    if nightly { "../../assets/app-icon/wulfenitecad-nightly.ico" } else { "../../assets/app-icon/wulfenitecad.ico" }
 }
 
 #[cfg(test)]
@@ -79,8 +79,8 @@ mod tests {
 
     #[test]
     fn windows_resource_uses_the_flavor_specific_icon_without_changing_stable() {
-        assert_eq!(windows_icon_path(false), "../../assets/app-icon/cadcraft.ico");
-        assert_eq!(windows_icon_path(true), "../../assets/app-icon/cadcraft-nightly.ico");
+        assert_eq!(windows_icon_path(false), "../../assets/app-icon/wulfenitecad.ico");
+        assert_eq!(windows_icon_path(true), "../../assets/app-icon/wulfenitecad-nightly.ico");
     }
 
     #[test]

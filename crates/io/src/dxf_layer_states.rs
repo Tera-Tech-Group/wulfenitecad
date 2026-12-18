@@ -10,7 +10,7 @@
 //! placeholder object in group 390), transparency (440: 0 opaque, else `0x02000000 | alpha`) and,
 //! for a true colour, 92 (`0xC2RRGGBB`).
 //!
-//! States AutoCAD's dictionary can't hold stay in CADCraft's own record (`CADCRAFT_LAYERSTATES`):
+//! States AutoCAD's dictionary can't hold stay in WulfeniteCAD's own record (`CADCRAFT_LAYERSTATES`):
 //! the view layer snapshots (`*VIEW name`), and a name that repeats an earlier one in another
 //! case: AutoCAD 2024 opens the entries `S` and `s` of one dictionary as one state, named as the
 //! first entry and holding the last one's record (measured), and so does the reader here.
@@ -34,13 +34,13 @@ const TRUE_COLOR: u32 = 0xC200_0000;
 /// naming one layer with a long description in a great many entries would take gigabytes.
 pub(crate) const MAX_COPIED_BYTES: usize = 256 << 20;
 
-/// Which of `states` go into AutoCAD's dictionary (the others into CADCraft's record).
+/// Which of `states` go into AutoCAD's dictionary (the others into WulfeniteCAD's record).
 pub(crate) fn in_acad(states: &[LayerState]) -> Vec<bool> {
     let mut seen: HashSet<String> = HashSet::with_capacity(states.len());
     states.iter().map(|st| !st.name.trim().is_empty() && !st.name.starts_with('*') && seen.insert(st.name.to_lowercase())).collect()
 }
 
-/// The states CADCraft's own record keeps (those [`in_acad`] leaves out).
+/// The states WulfeniteCAD's own record keeps (those [`in_acad`] leaves out).
 pub(crate) fn own(states: &[LayerState]) -> Vec<LayerState> {
     states.iter().zip(in_acad(states)).filter(|(_, acad)| !acad).map(|(st, _)| st.clone()).collect()
 }

@@ -145,7 +145,7 @@ fn the_49_999_and_50_001_period_controls_keep_their_dashes_in_pdf_and_png() {
         let doc = crate::pdf_read::read(&pdf);
         let dashes = crate::pdf_read::drawn(doc.content()).iter().filter(|o| o.op == "m").count();
         assert!(dashes > periods as usize, "{periods} periods: {dashes} dashes in the PDF");
-        // As `cadcraft-cli convert --window 0,-3,60,3`: 80 periods fill the image.
+        // As `wulfenitecad-cli convert --window 0,-3,60,3`: 80 periods fill the image.
         let png = cadcraft_io::write_framed(&d, "close.png", Some(Bounds2::new(Vec2::new(0.0, -3.0), Vec2::new(60.0, 3.0)))).unwrap();
         let shown = dashes_across_the_middle(&png);
         assert!(shown > 60, "{periods} periods: {shown} dashes across the close-up");

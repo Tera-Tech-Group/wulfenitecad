@@ -8,11 +8,11 @@
 //! block with its geometry at that scale, a multileader's whole `CONTEXT_DATA{` body at that
 //! scale.
 //!
-//! CADCraft keeps an annotative object at paper size with the list of scales it supports
+//! WulfeniteCAD keeps an annotative object at paper size with the list of scales it supports
 //! ([`cadcraft_doc::Common::anno_scales`]). It writes the object at its default scale with a
 //! context per scale ([`plan`], [`objects`]), and reads the scales and paper size back from the
 //! contexts ([`resolve`]). A context can place the object somewhere else at its scale (moved with
-//! grips at that scale in AutoCAD or CADCraft): that is the object's offset at the scale
+//! grips at that scale in AutoCAD or WulfeniteCAD): that is the object's offset at the scale
 //! ([`cadcraft_doc::AnnoMove`]), written into and read back from the context's position.
 //!
 //! Objects inside block definitions are left alone, and files older than AutoCAD 2007's format
@@ -530,8 +530,8 @@ pub(crate) fn resolve(secs: &[SectionRef<'_>], d: &mut Drawing) {
 
 /// The current annotation scale as AutoCAD keeps it: in the named object dictionary's
 /// `AcDbVariableDictionary`, a DICTIONARYVAR `CANNOSCALE` with the scale's name (group 1). It is
-/// newer than CADCraft's own record when AutoCAD saved the file last (AutoCAD keeps that record as
-/// it was), and CADCraft writes the two alike. A name the scale list lacks is passed over.
+/// newer than WulfeniteCAD's own record when AutoCAD saved the file last (AutoCAD keeps that record as
+/// it was), and WulfeniteCAD writes the two alike. A name the scale list lacks is passed over.
 fn current_scale(objs: &HashMap<Handle, (String, &[Tag])>, d: &mut Drawing) {
     let root = objs.iter().filter(|(_, (k, t))| k == "DICTIONARY" && own(t).iter().find(|t| t.code == 330).is_some_and(|o| o.str().trim() == "0"));
     let Some((_, (_, root))) = root.min_by_key(|(h, _)| h.0) else { return };

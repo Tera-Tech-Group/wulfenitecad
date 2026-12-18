@@ -1,4 +1,4 @@
-//! "CADCraft Stroke": a single-stroke drafting font on a small grid, derived
+//! "WulfeniteCAD Stroke": a single-stroke drafting font on a small grid, derived
 //! from the Hershey Simplex vector font under the Hershey use notice
 //! (acknowledgements below), taken from the published Hershey tables in the
 //! p5-hershey-js project (data file `p5.hershey.data.js` at commit

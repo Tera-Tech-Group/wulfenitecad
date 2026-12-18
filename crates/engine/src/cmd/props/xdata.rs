@@ -127,7 +127,7 @@ pub(crate) fn xdata_from_json(v: &Value) -> Result<Vec<(String, Option<Vec<RawTa
     for (app, groups) in obj {
         check_xdata_app_name(app).map_err(|e| e.to_string())?;
         if is_reserved_xdata_app(app) {
-            return Err(format!("xdata application `{app}` is reserved: CADCraft writes its data itself"));
+            return Err(format!("xdata application `{app}` is reserved: WulfeniteCAD writes its data itself"));
         }
         let groups = match groups {
             Value::Null => None,

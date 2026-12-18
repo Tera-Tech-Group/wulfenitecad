@@ -1,11 +1,11 @@
-//! What a DXF file holds that CADCraft does not model, kept as raw groups so that saving writes
+//! What a DXF file holds that WulfeniteCAD does not model, kept as raw groups so that saving writes
 //! it back (#528): entities and objects of other types, other applications' xdata, extension
 //! dictionaries, persistent reactors, colour book colours and other unmodelled entity properties.
 //!
 //! Reading ([`read`]) keeps the data with the file's handles in [`Drawing::foreign`], plus the
-//! role of every handle it refers to that CADCraft writes itself (a table record, a block, the
+//! role of every handle it refers to that WulfeniteCAD writes itself (a table record, a block, the
 //! named object dictionary…). Writing ([`finish`]) runs over the finished tag list: it places the
-//! entities of types CADCraft doesn't model among the written ones (the entity writer leaves them
+//! entities of types WulfeniteCAD doesn't model among the written ones (the entity writer leaves them
 //! out), puts the data back on the records that still exist and points each reference at what now
 //! has the role it named. Kept objects get new handles above the written ones (so they never
 //! collide with the handles the writer hands out). A reference to something that is gone is
@@ -22,7 +22,7 @@ use cadcraft_doc::foreign::{
 use cadcraft_doc::{Drawing, Entity, EntityKind, Handle, RawTag, Unknown};
 use craft_dxf::{SectionRef, Tag, Version};
 
-/// Named object dictionary entries CADCraft writes itself from its model (plus every key that
+/// Named object dictionary entries WulfeniteCAD writes itself from its model (plus every key that
 /// starts with `CADCRAFT`): they are read into the model, not kept raw. A change that starts
 /// modelling another entry adds it here. (An entry the writer writes is also never written
 /// twice: the kept one is left out.)
@@ -39,12 +39,12 @@ const MODELLED_KEYS: &[&str] = &[
 ];
 
 /// Extension dictionary entries not kept raw: dimension associativity and the LAYER table's layer
-/// states (CADCraft reads and rewrites them), draw order and annotation scale contexts (written
+/// states (WulfeniteCAD reads and rewrites them), draw order and annotation scale contexts (written
 /// from their own models by the changes that model them; stale copies would contradict the
 /// drawing).
 const MODELLED_XDICT_KEYS: &[&str] = &["ACAD_DIMASSOC", "ACAD_LAYERSTATES", "ACAD_SORTENTS", "ACDBCONTEXTDATAMANAGER"];
 
-/// The annotation scale contexts of a block reference are kept, though: CADCraft doesn't model a
+/// The annotation scale contexts of a block reference are kept, though: WulfeniteCAD doesn't model a
 /// reference's scale at each annotation scale, and without them AutoCAD scales an annotative
 /// reference once more by the current annotation scale. They are refreshed from the reference
 /// when written ([`block_contexts`]).
@@ -61,17 +61,17 @@ fn of_insert(tags: &[Tag], inserts: &HashSet<String>, ids: &HashMap<String, Fore
     head(tags).owner.is_some_and(|o| inserts.contains(&o) || ids.get(&o).is_some_and(|k| k.0 == "ATTRIB"))
 }
 
-/// Whether extension dictionary entry `key` is left to CADCraft's model, in the extension
+/// Whether extension dictionary entry `key` is left to WulfeniteCAD's model, in the extension
 /// dictionary of a block reference (`of_insert`) or of something else.
 fn modelled_xdict_key(key: &str, of_insert: bool) -> bool {
     let k = up(key);
     MODELLED_XDICT_KEYS.contains(&k.as_str()) && !(of_insert && k == CONTEXTS_KEY)
 }
 
-/// Applications whose xdata CADCraft reads and writes itself
+/// Applications whose xdata WulfeniteCAD reads and writes itself
 /// ([`cadcraft_doc::RESERVED_XDATA_APPS`]). `ACAD` holds dimension overrides (DSTYLE) on
 /// dimensions and dimension styles; elsewhere it is kept. On a leader only its DSTYLE list is
-/// CADCraft's own (the leader's overrides, see [`leader_acad_rest`]); the rest of the run is kept.
+/// WulfeniteCAD's own (the leader's overrides, see [`leader_acad_rest`]); the rest of the run is kept.
 const OWN_APPS: &[&str] = cadcraft_doc::RESERVED_XDATA_APPS;
 
 /// A LEADER's `ACAD` run (`chunk`, from its `1001` group on) without its DSTYLE lists, which
@@ -489,7 +489,7 @@ fn put_xdata(d: &mut Drawing, mut xdata: HashMap<Handle, Vec<RawTag>>) {
 pub(crate) fn read(secs: &[SectionRef<'_>], d: &mut Drawing) {
     let get = |name: &str| secs.iter().find(|s| s.name == name).map(|s| split(s.tags)).unwrap_or_default();
     let (classes, tables, blocks, entities, objects) = (get("CLASSES"), get("TABLES"), get("BLOCKS"), get("ENTITIES"), get("OBJECTS"));
-    // The drawing's entities by handle: whether each is of a type CADCraft doesn't model.
+    // The drawing's entities by handle: whether each is of a type WulfeniteCAD doesn't model.
     let ents = entity_types(d);
     let ids = identities(&tables, &blocks, &entities, &objects);
     // Extension dictionaries of entities and records: owner → dictionary.
@@ -557,7 +557,7 @@ pub(crate) fn read(secs: &[SectionRef<'_>], d: &mut Drawing) {
         }
     }
     keep_placements(&mut f, d);
-    // The classes of kept objects and of entities of types CADCraft doesn't model.
+    // The classes of kept objects and of entities of types WulfeniteCAD doesn't model.
     let mut types: HashSet<String> = f.objects.iter().map(|o| up(&o.kind)).collect();
     types.extend(all_entities(d).filter_map(|e| match &e.kind {
         EntityKind::Unknown(u) => Some(up(&u.dxf_type)),
@@ -625,7 +625,7 @@ pub(crate) fn read(secs: &[SectionRef<'_>], d: &mut Drawing) {
     // the DWG writer must read as the file's version, and nearly every file has some (ACAD).
     let appids = tables.iter().filter(|(k, _, _)| *k == "APPID").filter_map(|(_, _, t)| val(t, 2)).map(|n| n.trim().to_string());
     f.appids = appids.take(MAX_OBJECTS).collect();
-    // The file's handles of the objects CADCraft writes itself (AutoLISP's `handent`).
+    // The file's handles of the objects WulfeniteCAD writes itself (AutoLISP's `handent`).
     f.handles = ids
         .iter()
         .filter_map(|(h, k)| Some((handle(h)?, k)))
@@ -1262,7 +1262,7 @@ fn attribute_xdicts(f: &Foreign) -> HashMap<String, (Handle, String, usize)> {
 #[derive(Default)]
 struct Reconciled {
     /// Contexts not written: their scale is gone from the drawing's scale list, or their
-    /// reference is annotative in CADCraft's model and no longer supports it.
+    /// reference is annotative in WulfeniteCAD's model and no longer supports it.
     dropped: HashSet<String>,
     /// New contexts for the scales such a reference supports without a context, with stand-in
     /// handles above every handle in use (`above`); their dictionaries list them.
@@ -1273,7 +1273,7 @@ struct Reconciled {
 
 /// Bring the kept contexts of block references and their attributes (`contexts`: those already
 /// refreshed, by handle) in line with the scales: a context whose SCALE is not written (deleted
-/// from the drawing's list) goes. A reference CADCraft's model keeps annotative (it supports
+/// from the drawing's list) goes. A reference WulfeniteCAD's model keeps annotative (it supports
 /// scales, [`cadcraft_doc::Common::anno_scales`]) has a context for exactly the scales it
 /// supports: one per new scale is made from its default context, scaled by the ratio of the two
 /// scales about the reference's insertion point (as AutoCAD adds a scale). One context of each
@@ -1347,7 +1347,7 @@ fn reconcile(
     let current = up(&d.current_anno_scale().name);
     for (dict, (r, attribute, list)) in &groups {
         let e = d.entity(*r).filter(|e| matches!(e.kind, EntityKind::Insert(_)) && cadcraft_doc::is_annotative(e));
-        // The scales the reference supports, when CADCraft's model says (each written once).
+        // The scales the reference supports, when WulfeniteCAD's model says (each written once).
         let mut wanted: Vec<String> = Vec::new();
         for s in e.map(|e| e.common.anno_scales.as_slice()).unwrap_or_default() {
             let n = up(&s.name);
@@ -1506,7 +1506,7 @@ fn strip_entries(tags: &mut Vec<RawTag>, of_insert: bool) {
     *tags = out;
 }
 
-/// An entity of a type CADCraft doesn't model, as read, with its handle, owner, space and layer
+/// An entity of a type WulfeniteCAD doesn't model, as read, with its handle, owner, space and layer
 /// from the drawing. Its reactors, extension dictionary and xdata are added by [`finish`] (they
 /// are kept with the drawing's other foreign data); its references are remapped there too.
 pub(crate) fn unknown_entity(u: &Unknown, e: &Entity, owner: &str, paper: bool) -> Vec<Tag> {
@@ -2095,7 +2095,7 @@ pub(crate) fn finish(
     let renumber = |old| proxy_class_number(f, &numbers, old);
     // A proxy is dropped when its class isn't written, or when its strings have no place here.
     let no_room = |t: &[(i32, &str)]| !strings && proxy_has_string_stream(t.iter().copied());
-    // Entities of types CADCraft doesn't model, placed among the written ones.
+    // Entities of types WulfeniteCAD doesn't model, placed among the written ones.
     let mut planned = plan_unknown(d, &recs, tags, &roles, modern, target_modern);
     for list in planned.values_mut() {
         list.retain_mut(|(_, t)| {
@@ -2350,7 +2350,7 @@ fn source_class_record(f: &Foreign, record: &Rec, recs: &[Rec], tags: &[Tag], cl
     false
 }
 
-/// Where the entities of types CADCraft doesn't model go: each before the next written entity of
+/// Where the entities of types WulfeniteCAD doesn't model go: each before the next written entity of
 /// its space or block (else at the end of it), as `(section, record)` lists by the index of the
 /// record they precede. Owners come from the written block records.
 fn plan_unknown(

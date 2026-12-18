@@ -140,7 +140,7 @@ fn an_unchanged_setting_keeps_the_objects_of_the_file_as_read() {
     }
 }
 
-/// A file that came with flag 2 in its object keeps it through a save, as every object CADCraft
+/// A file that came with flag 2 in its object keeps it through a save, as every object WulfeniteCAD
 /// does not write itself is kept: opening and saving a drawing does not change its setting.
 #[test]
 fn a_file_that_holds_flag_2_keeps_it() {

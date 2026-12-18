@@ -1,4 +1,4 @@
-//! What survives DXF open → save → reopen of data CADCraft does not model (#528): unknown
+//! What survives DXF open → save → reopen of data WulfeniteCAD does not model (#528): unknown
 //! entities and objects, other applications' xdata, extension dictionaries, layer states, colour
 //! books, hyperlinks, DICTIONARYVAR objects, XRECORDs and persistent reactors. One test per item.
 //!
@@ -737,7 +737,7 @@ fn unknown_objects_in_named_and_nested_dictionaries_are_kept() {
         assert_eq!(s(obj, 1), "nested-object");
         assert_eq!(owner(obj), h(nested));
         assert!(o.of("CLASS").iter().any(|c| s(c, 1) == "ACME_OBJECT"), "ACME_OBJECT class");
-        // CADCraft's own dictionaries are not doubled.
+        // WulfeniteCAD's own dictionaries are not doubled.
         let keys: Vec<String> = entries(root).into_iter().map(|e| e.0).collect();
         for k in ["ACAD_GROUP", "ACAD_IMAGE_DICT"] {
             assert_eq!(keys.iter().filter(|x| *x == k).count(), 1, "{k} in {keys:?}");
@@ -813,7 +813,7 @@ fn ucs_layer_states_and_block_descriptions_are_kept() {
     assert_eq!(states, [("Plan", vec!["WALLS"])]);
     for o in [&a, &b] {
         // Layer states live in the LAYER table's extension dictionary, each layer named by its
-        // handle (as AutoCAD 2024 writes them; CADCraft reads and rewrites them).
+        // handle (as AutoCAD 2024 writes them; WulfeniteCAD reads and rewrites them).
         let table = o.of("TABLE").into_iter().find(|t| s(t, 2) == "LAYER").expect("LAYER table");
         let [xd] = group(table, "ACAD_XDICTIONARY").try_into().expect("LAYER table extension dictionary");
         let (_, dict) = o.handle(&xd).expect("dictionary");

@@ -179,7 +179,7 @@ fn autocads_layer_states_are_written_back_in_its_form() {
     let d = read(autocad_file().as_bytes(), "acad.dxf").unwrap();
     let text = write_dxf(&d);
     let p = pairs(&text);
-    // One states dictionary, in the LAYER table's extension dictionary, and no CADCraft copy.
+    // One states dictionary, in the LAYER table's extension dictionary, and no WulfeniteCAD copy.
     assert_eq!(p.iter().filter(|(c, v)| c == "3" && v == "ACAD_LAYERSTATES").count(), 1);
     assert!(!text.contains("CADCRAFT_LAYERSTATES"));
     let recs = records(&p);
@@ -221,7 +221,7 @@ fn autocads_layer_states_are_written_back_in_its_form() {
 #[test]
 fn layer_filters_next_to_the_states_are_kept() {
     // The LAYER table's extension dictionary of a drawing with layer filters holds them next to
-    // the states (ACAD_LAYERFILTERS, ACLYDICTIONARY): they stay, in the dictionary CADCraft writes.
+    // the states (ACAD_LAYERFILTERS, ACLYDICTIONARY): they stay, in the dictionary WulfeniteCAD writes.
     let base = write_dxf(&drawing());
     let p = pairs(&base);
     let h = |k| fresh(&p, k);
@@ -328,8 +328,8 @@ fn view_snapshots_and_names_twice_in_another_case_stay_in_cadcrafts_record() {
     assert_eq!(keys, ["Plan", "Wände"], "AutoCAD's dictionary holds the first of each name");
     assert!(text.contains("CADCRAFT_LAYERSTATES"));
     let back = read(text.as_bytes(), "v.dxf").unwrap();
-    // AutoCAD's states first, then CADCraft's own.
-    // (A blank name can't be a key of AutoCAD's dictionary: those stay in CADCraft's record too.)
+    // AutoCAD's states first, then WulfeniteCAD's own.
+    // (A blank name can't be a key of AutoCAD's dictionary: those stay in WulfeniteCAD's record too.)
     let want: Vec<LayerState> = [0, 3, 1, 2, 4, 5, 6].iter().map(|&i| d.layer_states[i].clone()).collect();
     assert_eq!(back.layer_states, want);
     #[cfg(not(target_arch = "wasm32"))]
@@ -370,7 +370,7 @@ fn named_plot_styles_are_written_by_placeholder() {
     // The drawing is the test's own, so it is converted in this process.
     cadcraft_io::dwg_worker::allow_in_process();
     // In a drawing of named plot styles AutoCAD 2024 writes a layer's plot style as group 390, the
-    // handle of the style's placeholder object (measured); CADCraft reads it back by that handle.
+    // handle of the style's placeholder object (measured); WulfeniteCAD reads it back by that handle.
     let mut d = drawing();
     d.header.set_i64("PSTYLEMODE", 0);
     let a = d.layers.iter().position(|l| l.name == "A").unwrap();
@@ -397,7 +397,7 @@ fn named_plot_styles_are_written_by_placeholder() {
 
 #[test]
 fn a_state_in_both_records_is_read_from_autocads() {
-    // A file of an earlier CADCraft keeps its states in CADCraft's record; AutoCAD then saves a state
+    // A file of an earlier WulfeniteCAD keeps its states in WulfeniteCAD's record; AutoCAD then saves a state
     // of the same name in its own dictionary: AutoCAD's is the one read.
     let mut d = drawing();
     d.layer_states.push(LayerState::new("S", d.layers.clone(), "A"));
@@ -459,7 +459,7 @@ fn group_92_without_the_true_colour_prefix_is_not_a_true_colour() {
 #[test]
 fn xdata_of_the_layer_tables_dictionary_is_kept_when_its_entries_join() {
     // Application xdata on the LAYER table's extension dictionary, whose entries join the one
-    // CADCraft writes for the states: it is written on that dictionary, its handle reference
+    // WulfeniteCAD writes for the states: it is written on that dictionary, its handle reference
     // pointing at the written layer record.
     let base = write_dxf(&drawing());
     let p = pairs(&base);

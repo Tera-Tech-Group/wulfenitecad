@@ -1697,7 +1697,7 @@ fn missing_font_falls_back_to_stroke() {
 
 #[test]
 fn backwards_and_upside_down_mirror_text() {
-    let mut d = text_doc("CADCraft Stroke", "ABC");
+    let mut d = text_doc("WulfeniteCAD Stroke", "ABC");
     let normal = build(&d, &Space::Model, &Options::default()).bounds;
     assert!(normal.min.x >= -1e-9 && normal.min.y >= -1e-9);
     // The text's own flags (DXF 71) mirror it, as AutoCAD's do; its style's are what new text

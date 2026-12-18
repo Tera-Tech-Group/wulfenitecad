@@ -1,5 +1,5 @@
 //! A layout viewport's own UCS (UCSVP and groups 110–112, 79, 146, 345, 346) and the groups
-//! CADCraft doesn't model (snap, grid, lens, plot style, visual style, lighting…) survive reading,
+//! WulfeniteCAD doesn't model (snap, grid, lens, plot style, visual style, lighting…) survive reading,
 //! saving as DXF or DWG and copying (#1316).
 
 use cadcraft_doc::*;
@@ -17,7 +17,7 @@ fn viewport() -> EntityKind {
     })
 }
 
-/// A drawing with two named UCSs and one layout viewport, saved by CADCraft.
+/// A drawing with two named UCSs and one layout viewport, saved by WulfeniteCAD.
 fn base() -> (Drawing, Handle) {
     let mut d = Drawing::default();
     d.ucss.push(Ucs { name: "SITE".into(), origin: Vec3::new(100.0, 50.0, 0.0), x_axis: Vec3::new(1.0, 0.0, 0.0), y_axis: Vec3::new(0.0, 1.0, 0.0) });
@@ -94,7 +94,7 @@ const C6: f64 = 0.994_521_895_368_273_3;
 const S6: f64 = 0.104_528_463_267_653_47;
 
 /// The groups another program writes on a viewport with a 6° UCS, after its status flags:
-/// UCS, then the ones CADCraft doesn't model, with a visual style handle (`style`), plus the view
+/// UCS, then the ones WulfeniteCAD doesn't model, with a visual style handle (`style`), plus the view
 /// twist, direction and target that must not be carried raw.
 fn foreign_groups(site: &str, base_ucs: &str, style: &str) -> Vec<(i32, String)> {
     let mut g: Vec<(i32, String)> = vec![
@@ -155,7 +155,7 @@ fn the_viewport(d: &Drawing) -> (Handle, Viewport) {
 }
 
 /// A drawing whose viewport carries another program's UCS and unmodelled groups, its visual
-/// style handle pointing at layer 0's record (a record CADCraft writes itself, under a new
+/// style handle pointing at layer 0's record (a record WulfeniteCAD writes itself, under a new
 /// handle on save).
 fn foreign() -> Drawing {
     let (d, h) = base();
@@ -248,7 +248,7 @@ fn viewport_ucs_and_settings_survive_a_dwg_save() {
     }
     assert_eq!((u.elevation, u.ortho, u.named.as_deref(), u.base.as_deref()), (2.5, 0, Some("SITE"), Some("BASE")));
     // Every group that isn't a reference comes back with its value, also those the DWG bridge
-    // drops from the record (plot style sheet, shade plot, lighting: from CADCraft's xdata copy).
+    // drops from the record (plot style sheet, shade plot, lighting: from WulfeniteCAD's xdata copy).
     // The visual style reference (348) is lost through DWG (docs/file-format-parity.md).
     let text = cadcraft_io::write_dxf(&back);
     let rec = viewport_record(&text, h);
@@ -307,7 +307,7 @@ fn a_deleted_named_ucs_is_not_pointed_at() {
     assert_eq!(group(&rec, "346"), Some(record_handle(&text, "UCS", "BASE").as_str()));
 }
 
-/// CADCraft's `VPEXTRA` copy of a viewport's unmodelled groups can't smuggle structure into the
+/// WulfeniteCAD's `VPEXTRA` copy of a viewport's unmodelled groups can't smuggle structure into the
 /// record: a record start, handles, a subclass, a group brace, an owner or xdata are dropped on
 /// read, so a save writes nothing the user didn't draw.
 #[test]

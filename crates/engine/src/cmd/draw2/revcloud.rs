@@ -21,7 +21,7 @@ fn default_arc_len(s: &Session) -> f64 {
     d.map(|d| d.header.f64("REVCLOUDARCLEN", if metric { 15.0 } else { 0.5 })).unwrap_or(0.5).max(1e-6)
 }
 
-/// Maximum arc length remembered between REVCLOUD runs (CADCraft-only state, not an AutoCAD variable); never below `min`.
+/// Maximum arc length remembered between REVCLOUD runs (WulfeniteCAD-only state, not an AutoCAD variable); never below `min`.
 fn default_max_arc_len(s: &Session, min: f64) -> f64 {
     s.try_doc().map_or(min, |d| d.header.f64("CADCRAFT_REVCLOUDMAXARCLEN", min)).max(min)
 }

@@ -11,8 +11,8 @@
 //! - Fonts are found by name through the font table (`table`): registered bytes
 //!   ([`register`], the web build's files opened alongside a drawing), an app-set
 //!   [`FontProvider`], the folders of opened drawings ([`add_drawing_dir`]) and the support
-//!   search path ([`set_search_path`], `CADCRAFT_SHXPATH`), after the font map
-//!   ([`set_font_map`]). CADCraft never looks inside another CAD program's installation.
+//!   search path ([`set_search_path`], `WULFENITECAD_SHXPATH`), after the font map
+//!   ([`set_font_map`]). WulfeniteCAD never looks inside another CAD program's installation.
 //! - [`ShxText`] is a text style's pair of fonts (main + big font) and orientation, which the
 //!   text layout draws ([`crate::TextFont::Shx`]): advances are the pen's end positions, so
 //!   widths and extents follow the font's own metrics.

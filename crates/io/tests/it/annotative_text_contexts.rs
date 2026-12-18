@@ -2,7 +2,7 @@
 //! written at its default scale with AutoCAD's `AcadAnnotative` xdata and one annotation scale
 //! context per scale (a dimension's naming its geometry block at that scale), and read back from
 //! the contexts at paper size. Without them AutoCAD shows the objects at one size at every scale,
-//! and CADCraft read them as plain objects at the default scale's size.
+//! and WulfeniteCAD read them as plain objects at the default scale's size.
 //!
 //! The fixture is synthetic: a TEXT (right-justified), an MTEXT and an aligned DIMENSION, each
 //! annotative at 1:2 (default) and 1:10, in AutoCAD's layout of the records.
@@ -508,7 +508,7 @@ fn a_saved_drawing_reads_back_the_same() {
     assert_eq!(contexts_of(&save(&back), "30").len(), 2);
 }
 
-/// A drawing made in CADCraft: text and a dimension at 1:1 and 1:50, 1:50 current.
+/// A drawing made in WulfeniteCAD: text and a dimension at 1:1 and 1:50, 1:50 current.
 fn made() -> Drawing {
     let mut d = Drawing::default();
     d.header.set_str("CANNOSCALE", "1:50");
@@ -649,7 +649,7 @@ fn hostile_contexts_do_not_panic() {
     }
 }
 
-/// A DWG keeps the objects' scales in CADCraft's own record, not in AutoCAD's contexts: the DWG
+/// A DWG keeps the objects' scales in WulfeniteCAD's own record, not in AutoCAD's contexts: the DWG
 /// bridge doesn't convert those yet (storytold/craft-libs#2005). The scales, the paper sizes and
 /// a turned text's rotation come back; the contexts' round trip through DWG follows with the
 /// bridge.
@@ -682,7 +682,7 @@ fn text_mtext_and_dimensions_keep_their_scales_through_dwg() {
     assert!(!recs.iter().any(|(k, _)| k.ends_with("OBJECTCONTEXTDATA_CLASS")), "no contexts in the DWG");
 }
 
-/// A drawing made in CADCraft with an annotative multileader (text 2.5 on paper, 1:1 and 1:10,
+/// A drawing made in WulfeniteCAD with an annotative multileader (text 2.5 on paper, 1:1 and 1:10,
 /// 1:10 current).
 fn with_mleader() -> (Drawing, Handle) {
     let mut d = Drawing::default();
@@ -749,7 +749,7 @@ fn a_multileader_gets_its_context_data_at_each_scale() {
     assert!((x.arrow_size - y.arrow_size).abs() < 1e-9 && (x.dogleg - y.dogleg).abs() < 1e-9, "{y:?}");
 }
 
-/// A multileader's scales come back through DWG from CADCraft's own record (the DWG bridge
+/// A multileader's scales come back through DWG from WulfeniteCAD's own record (the DWG bridge
 /// doesn't convert contexts yet, storytold/craft-libs#2005), at its paper size; the DWG holds no
 /// multileader contexts.
 #[cfg(not(target_arch = "wasm32"))]
@@ -786,7 +786,7 @@ fn the_current_scale_is_autocad_s_and_saving_keeps_it_current() {
     let text = save(&d);
     let got: Vec<(String, bool)> = contexts_of(&text, "30").into_iter().map(|c| (c.scale, c.default)).collect();
     assert_eq!(got, [("1:2".to_string(), false), ("1:10".to_string(), true)]);
-    // Changed in CADCraft, AutoCAD's variable says so too.
+    // Changed in WulfeniteCAD, AutoCAD's variable says so too.
     d.header.set_str("CANNOSCALE", "1:2");
     let recs = records(&save(&d));
     let var = recs.iter().find(|(k, _)| k == "DICTIONARYVAR").unwrap();
@@ -867,7 +867,7 @@ fn a_multileader_moved_at_one_scale_keeps_it_through_dxf() {
 }
 
 /// A multileader moved at one scale alone is there again after a DWG round trip, carried by
-/// CADCraft's own record (the DWG bridge doesn't convert contexts yet, storytold/craft-libs#2005).
+/// WulfeniteCAD's own record (the DWG bridge doesn't convert contexts yet, storytold/craft-libs#2005).
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
 fn a_multileader_moved_at_one_scale_keeps_it_through_dwg() {

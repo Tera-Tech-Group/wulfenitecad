@@ -36,7 +36,7 @@ fn s(p: &Path) -> String {
     p.to_string_lossy().into_owned()
 }
 
-/// A running `cadcraft-cli mcp`.
+/// A running `wulfenitecad-cli mcp`.
 struct Server {
     child: Child,
     stdin: ChildStdin,
@@ -47,16 +47,16 @@ struct Server {
 impl Server {
     /// Start the real binary as an MCP server and initialize it.
     fn start(args: &[String], cwd: &Path, config: &Path) -> Self {
-        let mut child = Command::new(env!("CARGO_BIN_EXE_cadcraft-cli"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_wulfenitecad-cli"))
             .arg("mcp")
             .args(args)
             .current_dir(cwd)
-            .env("CADCRAFT_CONFIG_DIR", config)
+            .env("WULFENITECAD_CONFIG_DIR", config)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .expect("spawn cadcraft-cli");
+            .expect("spawn wulfenitecad-cli");
         let stdin = child.stdin.take().unwrap();
         let stdout = child.stdout.take().unwrap();
         let (tx, replies) = channel();

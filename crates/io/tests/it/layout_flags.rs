@@ -120,7 +120,7 @@ fn a_layout_record_without_its_marker_takes_no_plot_flags_as_its_own() {
     }
 }
 
-/// The DWG bridge carries a DWG's layout flags into the DXF CADCraft reads: a DWG another program
+/// The DWG bridge carries a DWG's layout flags into the DXF WulfeniteCAD reads: a DWG another program
 /// wrote with PSLTSCALE off and LIMCHECK on in its layout converts to a DXF that says so.
 // The DWG bridge is unavailable on wasm and FreeBSD ARM64 (#2526).
 #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
@@ -146,8 +146,8 @@ fn a_dwg_layouts_flags_reach_the_converted_dxf() {
 
 #[test]
 fn a_layout_without_its_own_flags_takes_psltscale() {
-    // A layout made in CADCraft has no flags of its own: it gets the drawing's PSLTSCALE, the
-    // value CADCraft draws every layout with, and LIMCHECK off, as CADCraft has no limits check.
+    // A layout made in WulfeniteCAD has no flags of its own: it gets the drawing's PSLTSCALE, the
+    // value WulfeniteCAD draws every layout with, and LIMCHECK off, as WulfeniteCAD has no limits check.
     for psltscale in [0, 1] {
         let mut d = Drawing::new_imperial();
         d.header.set_i64("PSLTSCALE", psltscale);

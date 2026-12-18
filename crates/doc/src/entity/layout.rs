@@ -35,7 +35,7 @@ pub struct Viewport {
     /// following the current one.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub ucs_per_viewport: bool,
-    /// The viewport's groups CADCraft doesn't model (snap, grid, lens and clipping, render mode,
+    /// The viewport's groups WulfeniteCAD doesn't model (snap, grid, lens and clipping, render mode,
     /// plot style sheet, shade plot, visual style, background, lighting…), as read: written back
     /// on save and carried by copies, their references pointed at what they named.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]

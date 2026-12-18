@@ -95,13 +95,13 @@ fn top_level_requests() {
     run_cases(
         "top",
         &[
-            case("--help", &["--help"], 0, Line("cadcraft-cli: headless CADCraft"), Empty),
-            case("-h", &["-h"], 0, Line("cadcraft-cli: headless CADCraft"), Empty),
-            case("help", &["help"], 0, Line("cadcraft-cli: headless CADCraft"), Empty),
-            case("--version", &["--version"], 0, Starts("cadcraft-cli "), Empty),
-            case("-V", &["-V"], 0, Starts("cadcraft-cli "), Empty),
+            case("--help", &["--help"], 0, Line("wulfenitecad-cli: headless WulfeniteCAD"), Empty),
+            case("-h", &["-h"], 0, Line("wulfenitecad-cli: headless WulfeniteCAD"), Empty),
+            case("help", &["help"], 0, Line("wulfenitecad-cli: headless WulfeniteCAD"), Empty),
+            case("--version", &["--version"], 0, Starts("wulfenitecad-cli "), Empty),
+            case("-V", &["-V"], 0, Starts("wulfenitecad-cli "), Empty),
             case("version is not a subcommand", &["version"], 2, Empty, Line("error: unrecognized subcommand 'version'")),
-            case("bare", &[], 2, Empty, Line("cadcraft-cli: headless CADCraft")),
+            case("bare", &[], 2, Empty, Line("wulfenitecad-cli: headless WulfeniteCAD")),
             case("unknown subcommand", &["foo"], 2, Empty, Line("error: unrecognized subcommand 'foo'")),
             case("unknown top-level flag", &["--bogus"], 2, Empty, Line("error: unexpected argument '--bogus' found")),
             case("empty subcommand", &[""], 2, Empty, Line("error: unrecognized subcommand ''")),
@@ -152,7 +152,7 @@ fn subcommand_help_requests() {
                 &["mcp", "--help"],
                 0,
                 Line(
-                    "Run the MCP server on stdio: the open CADCraft window while ArtCraft Launcher › Settings › AI agents lets agents use it, otherwise a headless drawing session",
+                    "Run the MCP server on stdio: the open WulfeniteCAD window while ArtCraft Launcher › Settings › AI agents lets agents use it, otherwise a headless drawing session",
                 ),
                 Empty,
             ),
@@ -201,10 +201,10 @@ fn every_subcommand_prints_the_version() {
     for sub in ["info", "convert", "run", "commands", "mcp", "perf", "sample", "roundtrip"] {
         for flag in ["--version", "-V"] {
             let top = invoke(&[flag]);
-            let release = top.stdout.strip_prefix("cadcraft-cli ").unwrap_or_else(|| panic!("{:?}", top.stdout));
+            let release = top.stdout.strip_prefix("wulfenitecad-cli ").unwrap_or_else(|| panic!("{:?}", top.stdout));
             let got = invoke(&[sub, flag]);
             assert_eq!((got.code, got.stderr.as_str()), (0, ""), "{sub} {flag}");
-            assert_eq!(got.stdout, format!("cadcraft-cli-{sub} {release}"), "{sub} {flag}");
+            assert_eq!(got.stdout, format!("wulfenitecad-cli-{sub} {release}"), "{sub} {flag}");
         }
     }
 }
@@ -801,11 +801,11 @@ fn bad_values() {
 /// binary, with a closed stdin.
 #[test]
 fn mcp_headless_with_a_closed_stdin() {
-    let out = std::process::Command::new(env!("CARGO_BIN_EXE_cadcraft-cli"))
+    let out = std::process::Command::new(env!("CARGO_BIN_EXE_wulfenitecad-cli"))
         .arg("mcp")
         .stdin(std::process::Stdio::null())
         .output()
-        .expect("run cadcraft-cli");
+        .expect("run wulfenitecad-cli");
     assert_eq!(out.status.code(), Some(0));
     assert!(out.stdout.is_empty() && out.stderr.is_empty());
 }

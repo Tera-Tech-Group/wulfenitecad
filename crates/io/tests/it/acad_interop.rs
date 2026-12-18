@@ -1,4 +1,4 @@
-//! What AutoCAD reads from CADCraft's DWG and DXF as it is, without recomputing it: justified
+//! What AutoCAD reads from WulfeniteCAD's DWG and DXF as it is, without recomputing it: justified
 //! text's insertion point (#1050), DIMPOST (#1053), the current dimension style and its header
 //! variables (#1051), the colours of a dimension's `*D` block (#1052) and the stored measurement
 //! of a rotated linear dimension (#1054) and of angular dimensions.
@@ -181,9 +181,9 @@ fn text_starts(dxf: &str) -> Vec<(String, cadcraft_geom::Vec2)> {
     out
 }
 
-/// Justified TEXT made in CADCraft (insertion point = alignment point) is written with its
+/// Justified TEXT made in WulfeniteCAD (insertion point = alignment point) is written with its
 /// baseline start in group 10, for every justification and rotated too: placed baseline-left at
-/// the written group 10, each text covers what CADCraft draws for the justified one. Left Middle
+/// the written group 10, each text covers what WulfeniteCAD draws for the justified one. Left Middle
 /// and Left Bottom were kept at the alignment point, half or a third of a height off, because
 /// that point passed for AutoCAD's own (test by @lee-cyrille-maskell, from their fix for #1050).
 #[test]
@@ -326,7 +326,7 @@ fn negative_dimlfac_follows_the_dimension_space() {
     assert!((stored_measurement(&paper) - 200.0).abs() < 1e-9, "paper space uses the absolute DIMLFAC");
 }
 
-/// The number in the text of the dimension block CADCraft's direct DXF output writes.
+/// The number in the text of the dimension block WulfeniteCAD's direct DXF output writes.
 fn block_text_value(d: &Drawing) -> f64 {
     block_text_value_in(&write_dxf(d))
 }
@@ -403,7 +403,7 @@ fn negative_dimlfac_on_a_later_layout_writes_paper_space_values() {
     assert!((later.1.0 - first.1.0).abs() < 1e-9 && (later.1.1 - first.1.1).abs() < 1e-9, "group 11 as on the first layout: {later:?} vs {first:?}");
 }
 
-/// Group 11 (the text midpoint) in CADCraft's direct DXF output.
+/// Group 11 (the text midpoint) in WulfeniteCAD's direct DXF output.
 fn text_midpoint_dxf(d: &Drawing) -> (f64, f64) {
     let t = tags(&write_dxf(d));
     let dim = t.iter().position(|(c, v)| *c == 0 && v == "DIMENSION").unwrap();
@@ -411,7 +411,7 @@ fn text_midpoint_dxf(d: &Drawing) -> (f64, f64) {
     (group(11), group(21))
 }
 
-/// Group 42 in CADCraft's direct DXF output.
+/// Group 42 in WulfeniteCAD's direct DXF output.
 fn stored_measurement_dxf(d: &Drawing) -> f64 {
     let t = tags(&write_dxf(d));
     let dim = t.iter().position(|(c, v)| *c == 0 && v == "DIMENSION").unwrap();
@@ -461,7 +461,7 @@ fn an_angular_dimension_stores_its_angle_in_radians() {
 }
 
 /// A justified text read from AutoCAD keeps AutoCAD's insertion point (exact for its own fonts)
-/// when it is near CADCraft's; only a stale one (the alignment point, or a text that has since
+/// when it is near WulfeniteCAD's; only a stale one (the alignment point, or a text that has since
 /// changed length) is replaced.
 #[test]
 fn an_insertion_point_from_autocad_is_kept() {
@@ -470,7 +470,7 @@ fn an_insertion_point_from_autocad_is_kept() {
     let ours = 100.0 - cadcraft_fonts::line_width("MIDDLE CENTER", 5.0, 1.0) / 2.0;
     let mut k = text("MIDDLE CENTER", at, HAlign::Center, VAlign::Middle);
     if let EntityKind::Text(t) = &mut k {
-        // AutoCAD's font is a little narrower than CADCraft's.
+        // AutoCAD's font is a little narrower than WulfeniteCAD's.
         t.insert = Vec3::new(ours + 2.5, 47.5, 0.0);
     }
     d.add(&Space::Model, Common::default(), k).unwrap();
@@ -482,7 +482,7 @@ fn an_insertion_point_from_autocad_is_kept() {
 
 /// A justified text read from a file and then changed is written with the baseline start of what
 /// it now shows, however small the change; one left untouched keeps the group 10 it was read
-/// with, even where that differs a little from CADCraft's own (#3729). A string one letter longer
+/// with, even where that differs a little from WulfeniteCAD's own (#3729). A string one letter longer
 /// moves the start by less than the tolerance that keeps another program's group 10.
 #[test]
 fn an_edited_justified_text_writes_its_new_baseline_start() {
@@ -493,7 +493,7 @@ fn an_edited_justified_text_writes_its_new_baseline_start() {
     for (i, &(h, v)) in just.iter().enumerate() {
         d.add(&Space::Model, Common::default(), text("ABCDEFGHIJ", Vec3::new(100.0, 20.0 * i as f64, 0.0), h, v)).unwrap();
     }
-    // Another program's font: its baseline starts a little off CADCraft's.
+    // Another program's font: its baseline starts a little off WulfeniteCAD's.
     let ours = text_starts(&write_dxf(&d));
     let handles: Vec<_> = d.model.iter().map(|e| e.handle).collect();
     for (h, (_, p)) in handles.iter().zip(&ours) {
@@ -582,7 +582,7 @@ fn shift_text_starts(dxf: &str, dx: f64) -> String {
 }
 
 /// A text nobody touched keeps the group 10 its file gave it, however far that is from where
-/// CADCraft's font would start the baseline: another program's font can be much narrower or
+/// WulfeniteCAD's font would start the baseline: another program's font can be much narrower or
 /// wider, and an empty attribute has no width here at all. Only a text that has changed, or one
 /// nothing is known about, is judged by that distance.
 #[test]
@@ -593,7 +593,7 @@ fn an_untouched_justified_text_keeps_a_far_insertion_point() {
         d.add(&Space::Model, Common::default(), text("ABCDEFGHIJ", Vec3::new(100.0, 20.0 * i as f64, 0.0), h, v)).unwrap();
     }
     // The file as another program might have written it: every baseline starts three text
-    // heights further along than CADCraft's font puts it.
+    // heights further along than WulfeniteCAD's font puts it.
     let own = write_dxf(&d);
     let ours = text_starts(&own);
     let far = read(shift_text_starts(&own, 15.0).as_bytes(), "far.dxf").unwrap();

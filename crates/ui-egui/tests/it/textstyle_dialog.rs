@@ -477,15 +477,15 @@ fn set_current_rename_and_delete() {
 
 #[test]
 fn fonts_are_picked_by_family_and_style() {
-    cadcraft_fonts::ttf::register("cadcraft-dialog-test.ttf", font_with_names("CADCraft Dialog Test", "Regular"));
-    cadcraft_fonts::ttf::register("cadcraft-dialog-test-bd.ttf", font_with_names("CADCraft Dialog Test", "Bold"));
+    cadcraft_fonts::ttf::register("cadcraft-dialog-test.ttf", font_with_names("WulfeniteCAD Dialog Test", "Regular"));
+    cadcraft_fonts::ttf::register("cadcraft-dialog-test-bd.ttf", font_with_names("WulfeniteCAD Dialog Test", "Bold"));
     let mut h = dialog(|app| {
         app.run("style", json!({ "name": "Missing", "font": "nowhere-to-be-found.ttf", "current": false })).unwrap();
     });
     h.get(by().role(Role::ComboBox).value(cadcraft_fonts::BUILTIN_FONT)).click();
     h.run_steps(3);
     type_into(&mut h, "", "dialog test");
-    click(&mut h, "CADCraft Dialog Test");
+    click(&mut h, "WulfeniteCAD Dialog Test");
     h.get(by().role(Role::ComboBox).value("Regular")).click();
     h.run_steps(3);
     click(&mut h, "Bold");
@@ -687,7 +687,7 @@ fn tab_and_shift_tab_reach_every_control_without_a_trap() {
 
 #[test]
 fn the_keyboard_chooses_a_style_and_a_font_then_applies() {
-    cadcraft_fonts::ttf::register("cadcraft-keyboard-test.ttf", font_with_names("CADCraft Keyboard Test", "Regular"));
+    cadcraft_fonts::ttf::register("cadcraft-keyboard-test.ttf", font_with_names("WulfeniteCAD Keyboard Test", "Regular"));
     let mut h = dialog(|app| {
         app.run("style", json!({ "name": "Notes", "current": false })).unwrap();
     });
@@ -702,8 +702,8 @@ fn the_keyboard_chooses_a_style_and_a_font_then_applies() {
     // The font by keyboard: the family list opens from the keys, and Enter takes the family.
     tab_to(&mut h, "Font Name");
     press(&mut h, Key::Enter);
-    h.get(by().label("CADCraft Keyboard Test").role(Role::Button));
-    tab_to(&mut h, "CADCraft Keyboard Test");
+    h.get(by().label("WulfeniteCAD Keyboard Test").role(Role::Button));
+    tab_to(&mut h, "WulfeniteCAD Keyboard Test");
     press(&mut h, Key::Enter);
     assert_eq!(focus_name(&h).as_deref(), Some("Font Name"), "choosing a family gives the focus back to the font box");
     // Apply from the keys.
@@ -841,9 +841,9 @@ fn escape_cancels_the_innermost_thing_before_it_closes_the_dialog() {
     // The font list: Escape closes the list, not the dialog.
     tab_to(&mut h, "Font Name");
     press(&mut h, Key::Enter);
-    h.get(by().label("CADCraft Stroke").role(Role::Button));
+    h.get(by().label("WulfeniteCAD Stroke").role(Role::Button));
     press(&mut h, Key::Escape);
-    assert!(h.query_all(by().label("CADCraft Stroke").role(Role::Button)).next().is_none(), "Escape closes the font list");
+    assert!(h.query_all(by().label("WulfeniteCAD Stroke").role(Role::Button)).next().is_none(), "Escape closes the font list");
     assert_eq!(h.state().ui.dialog.as_deref(), Some("textstyle"), "and the dialog stays open");
     assert_eq!(focus_name(&h).as_deref(), Some("Font Name"), "the focus returns to the font box");
     // The New page: Escape goes back to the styles, as its Cancel button does.
@@ -900,7 +900,7 @@ fn a_second_escape_after_a_closed_font_list_closes_the_dialog() {
     let mut h = dialog(|_| {});
     tab_to(&mut h, "Font Name");
     press(&mut h, Key::Enter);
-    h.get(by().label("CADCraft Stroke").role(Role::Button));
+    h.get(by().label("WulfeniteCAD Stroke").role(Role::Button));
     press(&mut h, Key::Escape);
     assert_eq!(h.state().ui.dialog.as_deref(), Some("textstyle"), "the first Escape closes only the list");
     // No Tab and no pointer in between: the focus is where the dialog's Escape finds it.
@@ -986,7 +986,7 @@ fn a_click_on_another_window_while_a_list_is_open_takes_the_keys_from_the_dialog
     h.run_steps(4);
     tab_to(&mut h, "Font Name");
     press(&mut h, Key::Enter);
-    h.get(by().label("CADCraft Stroke").role(Role::Button));
+    h.get(by().label("WulfeniteCAD Stroke").role(Role::Button));
     // A click on the other window's title bar closes the list.
     let other = h.get(by().label("Other window").role(Role::Window)).rect();
     let click = other.left_top() + vec2(30.0, 8.0);
@@ -1001,7 +1001,7 @@ fn a_click_on_another_window_while_a_list_is_open_takes_the_keys_from_the_dialog
         });
     }
     h.run_steps(3);
-    assert!(h.query_all(by().label("CADCraft Stroke").role(Role::Button)).next().is_none(), "the click closed the list");
+    assert!(h.query_all(by().label("WulfeniteCAD Stroke").role(Role::Button)).next().is_none(), "the click closed the list");
     press(&mut h, Key::Escape);
     assert_eq!(h.state().ui.dialog.as_deref(), Some("textstyle"), "the person went to the other window: its Escape is not the dialog's");
 }
@@ -1028,7 +1028,7 @@ fn a_click_on_an_editor_over_the_drawing_while_a_list_is_open_takes_the_keys_fro
     h.run_steps(4);
     tab_to(&mut h, "Font Name");
     press(&mut h, Key::Enter);
-    h.get(by().label("CADCraft Stroke").role(Role::Button));
+    h.get(by().label("WulfeniteCAD Stroke").role(Role::Button));
     // A click on the editor closes the list and gives the editor the focus.
     let click = h.get(by().label("Editor field").role(Role::TextInput)).rect().center();
     h.input_mut().events.push(egui::Event::PointerMoved(click));
@@ -1042,7 +1042,7 @@ fn a_click_on_an_editor_over_the_drawing_while_a_list_is_open_takes_the_keys_fro
         });
     }
     h.run_steps(4);
-    assert!(h.query_all(by().label("CADCraft Stroke").role(Role::Button)).next().is_none(), "the click closed the list");
+    assert!(h.query_all(by().label("WulfeniteCAD Stroke").role(Role::Button)).next().is_none(), "the click closed the list");
     assert_eq!(focus_name(&h).as_deref(), Some("Editor field"), "the editor has the focus");
     press(&mut h, Key::Escape);
     assert_eq!(h.state().ui.dialog.as_deref(), Some("textstyle"), "the Escape was the editor's, not the dialog's");
@@ -1135,15 +1135,15 @@ fn a_font_list_closed_while_another_window_has_the_focus_does_not_take_it_back()
     h.run_steps(4);
     tab_to(&mut h, "Font Name");
     press(&mut h, Key::Enter);
-    h.get(by().label("CADCraft Stroke").role(Role::Button));
+    h.get(by().label("WulfeniteCAD Stroke").role(Role::Button));
     // The focus moves to the other window while the list stays open (set up through the
     // accessibility tree, as a screen reader would).
     h.get(by().label("Other field").role(Role::TextInput)).focus();
     h.run_steps(3);
     assert_eq!(focus_name(&h).as_deref(), Some("Other field"));
-    h.get(by().label("CADCraft Stroke").role(Role::Button));
+    h.get(by().label("WulfeniteCAD Stroke").role(Role::Button));
     press(&mut h, Key::Escape);
-    assert!(h.query_all(by().label("CADCraft Stroke").role(Role::Button)).next().is_none(), "Escape closes the list");
+    assert!(h.query_all(by().label("WulfeniteCAD Stroke").role(Role::Button)).next().is_none(), "Escape closes the list");
     // Escape clears the focus or leaves it with the other window; no control of the dialog may take it.
     assert!(
         matches!(focus_name(&h).as_deref(), None | Some("Other field")),

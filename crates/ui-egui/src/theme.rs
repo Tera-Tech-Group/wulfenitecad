@@ -1,7 +1,7 @@
-//! Design tokens. Colours were measured from the reference look (dark slate chrome, near-black
-//! navy model space) and are CADCraft's own values; every widget reads them from here.
+//! Design tokens for the Norite WulfeniteCAD theme. Neutrals are Bone, Paper, Ink, Slate, Stone
+//! and Rule. The single accent is the Wulfenite badge (`#BD550F` on light, tint `#F58E30` on dark).
 //!
-//! Two palettes: [`Tokens::DARK`] (the original look) and [`Tokens::LIGHT`]. The interface theme
+//! Two palettes: [`Tokens::DARK`] and [`Tokens::LIGHT`]. The interface theme
 //! changes the chrome (title and tool bar, menus, palettes, tabs, command line, status bar,
 //! dialogs); the drawing area keeps its model-space colours in both, as drawing colours are not
 //! part of the interface theme. [`Tokens::get`] returns the palette of the theme in use, which
@@ -19,7 +19,7 @@ pub enum ThemePref {
     /// Follow the operating system's light/dark appearance, live.
     System,
     Light,
-    /// The default: CADCraft's original look.
+    /// The default: Norite WulfeniteCAD's dark chrome.
     #[default]
     Dark,
 }
@@ -131,25 +131,25 @@ pub struct Tokens {
 
 impl Tokens {
     pub const DARK: Tokens = Tokens {
-        chrome: Color32::from_rgb(0x3b, 0x44, 0x53),
-        chrome_dark: Color32::from_rgb(0x31, 0x38, 0x44),
-        panel: Color32::from_rgb(0x3c, 0x44, 0x52),
-        tab_active: Color32::from_rgb(0x4e, 0x5a, 0x6e),
-        control: Color32::from_rgb(0x50, 0x5a, 0x6d),
-        control_hover: Color32::from_rgb(0x5c, 0x67, 0x7c),
-        border: Color32::from_rgb(0x23, 0x29, 0x30),
+        chrome: Color32::from_rgb(0x2A, 0x2A, 0x2D),
+        chrome_dark: Color32::from_rgb(0x1B, 0x1B, 0x1D),
+        panel: Color32::from_rgb(0x2A, 0x2A, 0x2D),
+        tab_active: Color32::from_rgb(0x3A, 0x3A, 0x3E),
+        control: Color32::from_rgb(0x34, 0x34, 0x38),
+        control_hover: Color32::from_rgb(0x3F, 0x3F, 0x44),
+        border: Color32::from_rgb(0x3C, 0x3C, 0x40),
         canvas: Color32::from_rgb(0x22, 0x28, 0x2f),
         grid_minor: Color32::from_rgb(0x29, 0x30, 0x3a),
         grid_major: Color32::from_rgb(0x31, 0x39, 0x45),
         axis_x: Color32::from_rgb(0x56, 0x28, 0x29),
         axis_y: Color32::from_rgb(0x28, 0x4a, 0x2e),
-        text: Color32::from_rgb(0xd7, 0xdb, 0xe0),
-        text_dim: Color32::from_rgb(0xa3, 0xaa, 0xb4),
-        text_faint: Color32::from_rgb(0x87, 0x8d, 0x96),
-        icon: Color32::from_rgb(0xcf, 0xd4, 0xdb),
-        icon_accent: Color32::from_rgb(0x4f, 0xa3, 0xf7),
+        text: Color32::from_rgb(0xF2, 0xEE, 0xE6),
+        text_dim: Color32::from_rgb(0xB9, 0xB4, 0xAA),
+        text_faint: Color32::from_rgb(0x9E, 0x99, 0x90),
+        icon: Color32::from_rgb(0xF2, 0xEE, 0xE6),
+        icon_accent: Color32::from_rgb(0xF5, 0x8E, 0x30),
         icon_point: Color32::from_rgb(0xf0, 0x7a, 0x3a),
-        accent: Color32::from_rgb(0x3d, 0x8b, 0xfd),
+        accent: Color32::from_rgb(0xF5, 0x8E, 0x30),
         selection: Color32::from_rgb(0x4a, 0x8f, 0xff),
         selection_faded: Color32::from_rgba_premultiplied(0x21, 0x40, 0x72, 0x73),
         hover: Color32::from_rgb(0x9c, 0xc6, 0xff),
@@ -163,9 +163,9 @@ impl Tokens {
         window_stroke: Color32::from_rgb(0x6f, 0xa8, 0xff),
         crossing_stroke: Color32::from_rgb(0x7f, 0xe0, 0x7f),
         cmd_bg: Color32::from_rgba_premultiplied(0x34, 0x3c, 0x4a, 0xf0),
-        toggle_on: Color32::from_rgb(0x3d, 0x8b, 0xfd),
-        field: Color32::from_rgb(0x31, 0x38, 0x44),
-        select_bg: Color32::from_rgb(0x3d, 0x8b, 0xfd),
+        toggle_on: Color32::from_rgb(0xF5, 0x8E, 0x30),
+        field: Color32::from_rgb(0x1B, 0x1B, 0x1D),
+        select_bg: Color32::from_rgb(0xF5, 0x8E, 0x30),
         canvas_ink: Color32::from_rgb(0xa3, 0xaa, 0xb4),
         cmd_history: Color32::from_rgba_unmultiplied_const(0x2a, 0x30, 0x3a, 170),
         cmd_border: Color32::from_rgb(0x55, 0x5f, 0x70),
@@ -181,22 +181,22 @@ impl Tokens {
     /// Light grey chrome with dark text. The drawing-area colours (canvas, grid, axes, selection,
     /// grips, snap markers, selection windows) are the same as [`Tokens::DARK`]'s.
     pub const LIGHT: Tokens = Tokens {
-        chrome: Color32::from_rgb(0xe4, 0xe7, 0xeb),
-        chrome_dark: Color32::from_rgb(0xd5, 0xd9, 0xdf),
-        panel: Color32::from_rgb(0xee, 0xf0, 0xf3),
-        tab_active: Color32::from_rgb(0xc8, 0xd3, 0xe2),
-        control: Color32::from_rgb(0xdc, 0xe0, 0xe6),
-        control_hover: Color32::from_rgb(0xcb, 0xd2, 0xdc),
-        border: Color32::from_rgb(0xb3, 0xba, 0xc4),
-        text: Color32::from_rgb(0x1d, 0x23, 0x2b),
-        text_dim: Color32::from_rgb(0x47, 0x50, 0x5c),
-        text_faint: Color32::from_rgb(0x62, 0x6a, 0x76),
-        icon: Color32::from_rgb(0x34, 0x3c, 0x48),
-        icon_accent: Color32::from_rgb(0x1b, 0x6f, 0xd6),
+        chrome: Color32::from_rgb(0xF2, 0xEE, 0xE6),
+        chrome_dark: Color32::from_rgb(0xE4, 0xDF, 0xD5),
+        panel: Color32::from_rgb(0xFA, 0xF8, 0xF4),
+        tab_active: Color32::from_rgb(0xE4, 0xDF, 0xD5),
+        control: Color32::from_rgb(0xFA, 0xF8, 0xF4),
+        control_hover: Color32::from_rgb(0xEA, 0xE5, 0xDB),
+        border: Color32::from_rgb(0xD9, 0xD3, 0xC7),
+        text: Color32::from_rgb(0x14, 0x14, 0x14),
+        text_dim: Color32::from_rgb(0x6F, 0x6A, 0x62),
+        text_faint: Color32::from_rgb(0x5E, 0x59, 0x52),
+        icon: Color32::from_rgb(0x14, 0x14, 0x14),
+        icon_accent: Color32::from_rgb(0xBD, 0x55, 0x0F),
         icon_point: Color32::from_rgb(0xd3, 0x5a, 0x1c),
-        accent: Color32::from_rgb(0x2f, 0x7c, 0xf6),
+        accent: Color32::from_rgb(0xBD, 0x55, 0x0F),
         cmd_bg: Color32::from_rgba_unmultiplied_const(0xf9, 0xfa, 0xfb, 0xf0),
-        toggle_on: Color32::from_rgb(0x2f, 0x7c, 0xf6),
+        toggle_on: Color32::from_rgb(0xBD, 0x55, 0x0F),
         field: Color32::from_rgb(0xff, 0xff, 0xff),
         select_bg: Color32::from_rgb(0xb6, 0xd3, 0xfb),
         cmd_history: Color32::from_rgba_unmultiplied_const(0xf0, 0xf2, 0xf5, 0xdc),

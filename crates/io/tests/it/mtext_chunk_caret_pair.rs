@@ -54,7 +54,7 @@ fn a_caret_pair_at_the_chunk_cut_survives_dwg() -> TestResult {
 
 #[test]
 fn no_dxf_group_3_chunk_ends_in_a_caret() -> TestResult {
-    // CADCraft joins the groups before decoding, but a reader that decodes each group on its own
+    // WulfeniteCAD joins the groups before decoding, but a reader that decodes each group on its own
     // needs every pair whole in one group.
     for contents in cases() {
         let mut d = Drawing::new_metric();

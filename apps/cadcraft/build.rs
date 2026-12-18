@@ -1,4 +1,4 @@
-//! Windows only: embed the app icon and version info into `cadcraft.exe`. Elsewhere a no-op.
+//! Windows only: embed the app icon and version info into `wulfenitecad.exe`. Elsewhere a no-op.
 //!
 //! The build channel comes from `CADCRAFT_BUILD_CHANNEL`: `nightly-v1` compiles a Nightly build
 //! with its own icon and version, `stable`/unset is the stable build, and anything else is refused
@@ -10,8 +10,8 @@ mod build_channel;
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=src/build_channel.rs");
-    println!("cargo:rerun-if-changed=../../assets/app-icon/cadcraft.ico");
-    println!("cargo:rerun-if-changed=../../assets/app-icon/cadcraft-nightly.ico");
+    println!("cargo:rerun-if-changed=../../assets/app-icon/wulfenitecad.ico");
+    println!("cargo:rerun-if-changed=../../assets/app-icon/wulfenitecad-nightly.ico");
     println!("cargo:rerun-if-env-changed=CADCRAFT_REQUIRE_WINRES");
     println!("cargo:rerun-if-env-changed=CADCRAFT_BUILD_SHA");
     println!("cargo:rerun-if-env-changed=CADCRAFT_BUILD_CHANNEL");
@@ -50,12 +50,12 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "CADCraft Nightly" } else { "CADCraft" })
-        .set("FileDescription", if nightly { "CADCraft Nightly computer-aided design" } else { "CADCraft computer-aided design" })
-        .set("CompanyName", "Learning Machines LLC")
-        .set("LegalCopyright", "Copyright (c) 2026 ArtCraft Team and the CADCraft contributors. MIT OR Apache-2.0.")
-        .set("OriginalFilename", "cadcraft.exe")
-        .set("InternalName", "cadcraft");
+        .set("ProductName", if nightly { "WulfeniteCAD Nightly" } else { "WulfeniteCAD" })
+        .set("FileDescription", if nightly { "WulfeniteCAD Nightly computer-aided design" } else { "WulfeniteCAD computer-aided design" })
+        .set("CompanyName", "Norite")
+        .set("LegalCopyright", "Copyright (c) Norite. Based on CADCraft (MIT OR Apache-2.0).")
+        .set("OriginalFilename", "wulfenitecad.exe")
+        .set("InternalName", "wulfenitecad");
     if nightly {
         // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
         res.set("ProductVersion", &built_version);
@@ -65,6 +65,6 @@ fn main() {
             eprintln!("embedding Windows resources failed: {e}");
             std::process::exit(1);
         }
-        println!("cargo:warning=cadcraft.exe built without icon/version resources: {e}");
+        println!("cargo:warning=wulfenitecad.exe built without icon/version resources: {e}");
     }
 }

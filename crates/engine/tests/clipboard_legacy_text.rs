@@ -45,7 +45,7 @@ fn accented_text_from_an_r12_drawing_reaches_another_window() {
 
     let text = clipboard::system_text(&s).expect("the clipboard as DXF text");
 
-    // Another CADCraft (here: a fresh session) pastes it.
+    // Another WulfeniteCAD (here: a fresh session) pastes it.
     let mut t = Session::empty();
     t.open_drawing(cadcraft_engine::doc::Drawing::new_metric(), "new", None);
     assert!(clipboard::load_system_text(&mut t, &text));

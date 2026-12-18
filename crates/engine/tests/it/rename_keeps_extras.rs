@@ -1,4 +1,4 @@
-//! RENAME keeps what a renamed layer, block or style carries beyond what CADCraft models, as
+//! RENAME keeps what a renamed layer, block or style carries beyond what WulfeniteCAD models, as
 //! AutoCAD does: other applications' xdata, its extension dictionary and reactors. A renamed
 //! dynamic block stays dynamic, and saving writes the kept data on the new name.
 

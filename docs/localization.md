@@ -11,8 +11,8 @@ Auto uses the first supported language in the operating system's preferred local
 browser's `navigator.languages` on the web. BCP 47 and POSIX tags match an exact `<language>-<region>` catalog first (e.g. `pt-PT`) and otherwise select their primary language:
 `uk-UA` → `uk`, `de_AT.UTF-8` → `de`, `es-MX` → `es`, `pt_BR.UTF-8` → `pt-BR`,
 `cs-CZ` and `cs_CZ.UTF-8` → `cs`, `it-IT` and `it_CH.UTF-8` → `it`, `ko-KR` and `ko_KR.UTF-8` → `ko`,
-`sv-SE`, `sv-FI` and `sv_SE.UTF-8` → `sv`, `he-IL` and `iw-IL` → `he`, `hu-HU` and `hu_HU.UTF-8` → `hu`, `tr-TR` and `tr_TR.UTF-8` → `tr`, `ka-GE` and `ka_GE.UTF-8` → `ka`, `ta-IN`, `ta-LK` and `ta_IN.UTF-8` → `ta`, `fi-FI` and `fi_FI.UTF-8` → `fi`, `nl-NL`, `nl-BE` and `nl_NL.UTF-8` → `nl`, `pt-PT`, `pt_PT.UTF-8` and `pt-Latn-PT` → `pt-PT` (extension/private-use tags like `pt-x-pt` fall back to `pt-BR`). Until CADCraft embeds the `nl` and `pt-PT` catalogs from `storytold/craft-i18n`, `Auto` skips empty catalogs so existing translated fallbacks stay intact (`nl-NL, de-DE` → `de`; `pt-PT` → `pt-BR`), while explicitly selecting `nl` or `pt-PT` saves the preference and displays English.
-Set `CADCRAFT_LOCALE=cs-CZ` to override the desktop's locale for a launch.
+`sv-SE`, `sv-FI` and `sv_SE.UTF-8` → `sv`, `he-IL` and `iw-IL` → `he`, `hu-HU` and `hu_HU.UTF-8` → `hu`, `tr-TR` and `tr_TR.UTF-8` → `tr`, `ka-GE` and `ka_GE.UTF-8` → `ka`, `ta-IN`, `ta-LK` and `ta_IN.UTF-8` → `ta`, `fi-FI` and `fi_FI.UTF-8` → `fi`, `nl-NL`, `nl-BE` and `nl_NL.UTF-8` → `nl`, `pt-PT`, `pt_PT.UTF-8` and `pt-Latn-PT` → `pt-PT` (extension/private-use tags like `pt-x-pt` fall back to `pt-BR`). Until WulfeniteCAD embeds the `nl` and `pt-PT` catalogs from `storytold/craft-i18n`, `Auto` skips empty catalogs so existing translated fallbacks stay intact (`nl-NL, de-DE` → `de`; `pt-PT` → `pt-BR`), while explicitly selecting `nl` or `pt-PT` saves the preference and displays English.
+Set `WULFENITECAD_LOCALE=cs-CZ` to override the desktop's locale for a launch.
 An explicit saved language choice takes precedence over that override.
 
 Automation can select the language through the existing control channel:
@@ -69,7 +69,7 @@ single-form count templates. It covers the reference catalog and every marked UI
 including Options, prompts, dialogs, and tooltips; only **Méretezés / Méret** (Dimension) differs
 between the menu heading and the object label. The interface addresses the user informally, and
 a count takes one form because a Hungarian numeral is followed by the singular. The translation
-was written from the meaning of CADCraft's English strings; no other product's localization was
+was written from the meaning of WulfeniteCAD's English strings; no other product's localization was
 used as a source. It has not yet been proofread by an independent native speaker.
 
 Turkish has **2,248 rows** (2,242 ordinary labels, four contextual menu headings —
@@ -81,7 +81,7 @@ The original catalog is AI-assisted work by @ogzhnklvz, written from the English
 with Turkish desktop-CAD vocabulary (Katman, Tarama, Yuvarlatma, Pah, Öteleme, Nesne Kenetleme,
 Görünüm Penceresi); the running app for that original catalog was reviewed by a native speaker, and
 line-by-line proofreading is still to do. The 870 additional rows added in #3291 are original,
-AI-assisted translations by @HolyZephyros written from CADCraft's English strings (no other catalog
+AI-assisted translations by @HolyZephyros written from WulfeniteCAD's English strings (no other catalog
 or proprietary localization used as a source) and have not yet been reviewed by a native speaker.
 The bundled egui fonts cover `Ç Ğ İ Ö Ş Ü ç ğ ı ö ş ü`.
 
@@ -169,7 +169,7 @@ Georgian font is needed.
 
 Tamil has **1,507 rows**: 1,505 ordinary labels and two count templates with one and other forms
 (**1 கமிட்**, **5 கமிட்கள்**). Menu headings take their ordinary translation, so there are no `menu`
-rows, and no marked UI literal falls back to English. 1,289 rows come from the Tamil CADCraft and
+rows, and no marked UI literal falls back to English. 1,289 rows come from the Tamil WulfeniteCAD and
 shared catalogs in [storytold/craft-i18n](https://github.com/storytold/craft-i18n) (`locales/ta/`),
 reviewed there for language and terminology by native speakers; the other 218 (newer strings: the
 Hatch and Gradient dialog, dynamic blocks, selection and grip options, command aliases, plot
@@ -194,9 +194,9 @@ interface stays in English, and the language command reports that a Tamil font i
 
 ## Hebrew (`he`) interface
 
-Hebrew has **1,887 rows**: **1,881** ordinary labels, **4** contextual `menu` headings (**מידות / מידה** for Dimension, **שינוי / עריכה** for Modify, plus **ציור** for Draw and **תצוגה** for View), and **2** integer-count `@plural` templates using CLDR 3-form Hebrew pluralization (`one|two|other`). It accepts `he`, `he-*`, and legacy `iw` / `iw-*` locale tags. Commands use Hebrew action/construct nouns, instructions use gender-neutral impersonal forms, and command IDs, clickable keywords, technology/product names, and user data stay unchanged. CADCraft keeps its existing left-to-right shell layout (matching Arabic `ar`), while `egui` shapes inline bidirectional Hebrew/numeral/Latin text.
+Hebrew has **1,887 rows**: **1,881** ordinary labels, **4** contextual `menu` headings (**מידות / מידה** for Dimension, **שינוי / עריכה** for Modify, plus **ציור** for Draw and **תצוגה** for View), and **2** integer-count `@plural` templates using CLDR 3-form Hebrew pluralization (`one|two|other`). It accepts `he`, `he-*`, and legacy `iw` / `iw-*` locale tags. Commands use Hebrew action/construct nouns, instructions use gender-neutral impersonal forms, and command IDs, clickable keywords, technology/product names, and user data stay unchanged. WulfeniteCAD keeps its existing left-to-right shell layout (matching Arabic `ar`), while `egui` shapes inline bidirectional Hebrew/numeral/Latin text.
 
-The translations are original, clean-room, AI-assisted work written from the plain meaning of CADCraft's English strings; no other product's localization was consulted. **1,444** rows come from [storytold/craft-i18n#42](https://github.com/storytold/craft-i18n/pull/42) (`locales/he/common.tsv` and `locales/he/cadcraft.tsv`, revision `fdff86e3`, by @hrb9 with additional CADCraft rows by @nocturney with ChatGPT), and **443** additional CADCraft rows were written by @hrb9. Terminology and the running app were reviewed by @hrb9 (a native Hebrew speaker); independent line-by-line proofreading by a second native speaker remains pending.
+The translations are original, clean-room, AI-assisted work written from the plain meaning of WulfeniteCAD's English strings; no other product's localization was consulted. **1,444** rows come from [storytold/craft-i18n#42](https://github.com/storytold/craft-i18n/pull/42) (`locales/he/common.tsv` and `locales/he/cadcraft.tsv`, revision `fdff86e3`, by @hrb9 with additional WulfeniteCAD rows by @nocturney with ChatGPT), and **443** additional WulfeniteCAD rows were written by @hrb9. Terminology and the running app were reviewed by @hrb9 (a native Hebrew speaker); independent line-by-line proofreading by a second native speaker remains pending.
 
 egui's bundled faces have no Hebrew letters. Desktop builds search for an installed Hebrew font whose first matching face covers `"עברית"` and every Hebrew letter in `he.tsv` (macOS `SFHebrew.ttf`, `ArialHB.ttc`, `Raanana.ttc`, `Arial.ttf`; Windows `segoeui.ttf`, `tahoma.ttf`, `arial.ttf`, `david.ttf`; Linux/BSD Noto Sans Hebrew, DejaVu Sans, FreeSans), or load a `Hebr` face from the optional `CRAFT_FONTS_DIR` build input when embedded. That validated face loads in every interface language so the language picker shows **עברית**; without a usable Hebrew font, the saved `he` choice is kept, the interface stays in English, the picker shows **Hebrew**, and the language command reports that a Hebrew font is needed.
 
@@ -205,7 +205,7 @@ egui's bundled faces have no Hebrew letters. Desktop builds search for an instal
 The implementation follows the display-time catalog pattern used by
 [VectorCraft #205](https://github.com/storytold/vectorcraft/pull/205),
 [PdfCraft #106](https://github.com/storytold/pdfcraft/pull/106), and
-[FilmCraft #238](https://github.com/storytold/filmcraft/pull/238). Its code is local to CADCraft.
+[FilmCraft #238](https://github.com/storytold/filmcraft/pull/238). Its code is local to WulfeniteCAD.
 
 - `crates/ui-egui/src/i18n/*.tsv` are UTF-8 with three tab-separated columns:
   `context`, `English source`, and `translation`. Ordinary labels have an empty context.
@@ -235,4 +235,4 @@ The implementation follows the display-time catalog pattern used by
   `cargo xtask ci` runs the workspace quality gates.
 
 Translations are original work under `MIT OR Apache-2.0`, written from the meaning of
-CADCraft's English strings. Do not copy proprietary localization resources.
+WulfeniteCAD's English strings. Do not copy proprietary localization resources.

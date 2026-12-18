@@ -20,7 +20,7 @@ fn a_window_request_is_held_to_the_agent_folders() {
     let folder = dir.join("agents");
     std::fs::create_dir_all(&folder).unwrap();
     let mut app = CadApp::new(Session::new(), Services::default());
-    let link = AgentLink::new(Some(dir.clone()), "CADCraft test");
+    let link = AgentLink::new(Some(dir.clone()), "WulfeniteCAD test");
     app.agents = Agents::new(link, AgentSwitch::fixed(true, true), Some(dir.clone())).with_default_folder(Some(folder.clone()));
     let ctx = egui::Context::default();
     app.logic(&ctx);

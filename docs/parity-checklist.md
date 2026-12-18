@@ -2,7 +2,7 @@
 
 > **Generated:** 2026-12-17 by `cargo xtask parity`. Do not edit by hand.
 
-Menu-breadth parity: a reference menu item counts as covered when a CADCraft command is registered under the same menu label. It measures breadth, not depth; see [target-app-parity.md](target-app-parity.md) for the weighted assessment.
+Menu-breadth parity: a reference menu item counts as covered when a WulfeniteCAD command is registered under the same menu label. It measures breadth, not depth; see [target-app-parity.md](target-app-parity.md) for the weighted assessment.
 
 **Menu breadth: 306 / 491 items (62%)** · 498 registered commands.
 
@@ -22,7 +22,7 @@ Menu-breadth parity: a reference menu item counts as covered when a CADCraft com
 
 **Headless ([RFC-0052](https://github.com/storytold/craft-contrib/blob/main/rfcs/0052-headless-reach.md)): 306 yes, 185 no (window 32, os 6, engine-gap 147), 0 partial, 0 unknown.**
 
-A covered item is `headless: yes`: the command that covers it is in the engine registry that `cadcraft-cli` and the MCP server load. An item not covered carries its hand mark from `HEADLESS` in `xtask/src/parity.rs`, or `unknown`.
+A covered item is `headless: yes`: the command that covers it is in the engine registry that `wulfenitecad-cli` and the MCP server load. An item not covered carries its hand mark from `HEADLESS` in `xtask/src/parity.rs`, or `unknown`.
 
 ## Not yet covered
 

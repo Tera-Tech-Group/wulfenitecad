@@ -8,8 +8,8 @@ use std::path::{Path, PathBuf};
 
 /// The process's output streams. A write to stdout that fails never stops the program: once
 /// stdout has failed, later output is dropped and the work goes on, so the rest of `run` (later
-/// `--cmd` results, `--save`, `--export`) still happens and `cadcraft-cli run … --save out.dxf |
-/// head` keeps the drawing. A reader that stopped early (a closed pipe, `cadcraft-cli commands |
+/// `--cmd` results, `--save`, `--export`) still happens and `wulfenitecad-cli run … --save out.dxf |
+/// head` keeps the drawing. A reader that stopped early (a closed pipe, `wulfenitecad-cli commands |
 /// head`) is not an error, as in ripgrep; any other write error is reported once on stderr and
 /// makes the exit status 1.
 pub(crate) struct Streams<'a> {
@@ -67,7 +67,7 @@ impl<'a> Streams<'a> {
         if std::mem::replace(&mut self.gone, true) || e.kind() == std::io::ErrorKind::BrokenPipe {
             return;
         }
-        self.errln(format_args!("cadcraft-cli: can't write to stdout: {e}"));
+        self.errln(format_args!("wulfenitecad-cli: can't write to stdout: {e}"));
         self.failed = true;
     }
 }

@@ -294,7 +294,7 @@ fn broken_ucs_values_are_not_written_back() {
 
 /// Model space's UCS name is written only for a UCS the drawing has, with the axes it came with:
 /// a name without its record, or beside axes replaced by the World UCS's, is left out of both
-/// $UCSNAME and CADCraft's copy of it.
+/// $UCSNAME and WulfeniteCAD's copy of it.
 #[test]
 fn a_ucs_name_without_its_ucs_is_not_written() {
     let name_written = |d: &Drawing| {
@@ -381,7 +381,7 @@ fn hostile_layout_ucs_groups_are_ignored() {
 fn a_stale_ucs_name_copy_is_not_brought_back() {
     let text = cadcraft_io::write_dxf(&drawing());
     // As another program would save it after changing the UCS: $UCSNAME cleared, the axes moved,
-    // CADCraft's copy of the old name still there.
+    // WulfeniteCAD's copy of the old name still there.
     let mut out = String::new();
     let mut lines = text.lines().peekable();
     let mut var = String::new();

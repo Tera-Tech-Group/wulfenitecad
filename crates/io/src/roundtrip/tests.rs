@@ -391,7 +391,7 @@ fn read_census_reports_entities_the_reader_left_out() {
     assert!(compare_census(&census_of(&d), &d, &Options::default()).is_empty());
 }
 
-/// The round trips of a synthetic drawing through CADCraft's own DXF and DWG writers: whatever
+/// The round trips of a synthetic drawing through WulfeniteCAD's own DXF and DWG writers: whatever
 /// they lose shows in the comparison. Plain geometry, layers, xdata and unmodelled objects must
 /// come back from DXF.
 #[cfg(not(target_arch = "wasm32"))]
@@ -457,7 +457,7 @@ fn report_renders_as_markdown_and_json() {
         files: vec![check_bytes(&dxf, "synthetic/a.dxf", &opts), check_bytes(b"AC1032 broken", "dwg/broken.dwg", &opts)],
     };
     let md = report.to_markdown();
-    assert!(md.starts_with("# CADCraft round-trip report"), "{md}");
+    assert!(md.starts_with("# WulfeniteCAD round-trip report"), "{md}");
     assert!(md.contains("| `synthetic/a.dxf` | DXF AC1032 |"), "{md}");
     assert!(md.contains("dxf → dxf") && md.contains("dxf → dwg"), "{md}");
     assert!(md.contains("| `dwg/broken.dwg` | DWG AC1032 |") && md.contains("**failed**"), "{md}");
@@ -519,7 +519,7 @@ fn corpus_round_trip_report() {
 
 /// A type the DWG writer can't write is reported as lost on save, per type: in the route's
 /// `not_written`, on the lost entity rows, in the Markdown and as a strict failure. A type it
-/// writes (OLE2FRAME, kept by CADCraft without modelling it) is none of these.
+/// writes (OLE2FRAME, kept by WulfeniteCAD without modelling it) is none of these.
 #[cfg(not(target_arch = "wasm32"))]
 #[test]
 fn types_the_dwg_writer_cannot_write_are_reported_lost() {
@@ -707,10 +707,10 @@ fn a_panic_fails_even_when_the_baseline_was_taken_with_it() {
     let base = Baseline::from_report(&r);
     assert!(!base.files["a.dxf"].routes["dxf → dxf"].ok);
     let (reg, _) = verdict(&base, &r);
-    assert_eq!(reg, ["a.dxf (dxf → dxf): CADCraft panicked"]);
+    assert_eq!(reg, ["a.dxf (dxf → dxf): WulfeniteCAD panicked"]);
     r.files[1].open_error = Some("CRASH (panic): x".into());
     let (reg, _) = verdict(&Baseline::from_report(&r), &r);
-    assert_eq!(reg, ["a.dxf (dxf → dxf): CADCraft panicked", "sub/b.dwg: CADCraft panicked opening it"]);
+    assert_eq!(reg, ["a.dxf (dxf → dxf): WulfeniteCAD panicked", "sub/b.dwg: WulfeniteCAD panicked opening it"]);
 }
 
 #[cfg(not(any(target_arch = "wasm32", all(target_os = "freebsd", target_arch = "aarch64"))))]
@@ -769,11 +769,11 @@ fn panics_the_dwg_library_catches_are_panics_too() {
         let mut r = baseline_report();
         r.files[1].open_error = Some(text.into());
         let (reg, _) = verdict(&Baseline::from_report(&r), &r);
-        assert_eq!(reg, ["sub/b.dwg: CADCraft panicked opening it"], "{text}");
+        assert_eq!(reg, ["sub/b.dwg: WulfeniteCAD panicked opening it"], "{text}");
         let mut r = baseline_report();
         r.files[0].routes[1].save_error = Some(text.into());
         let (reg, _) = verdict(&Baseline::from_report(&r), &r);
-        assert_eq!(reg, ["a.dxf (dxf → dwg): CADCraft panicked"], "{text}");
+        assert_eq!(reg, ["a.dxf (dxf → dwg): WulfeniteCAD panicked"], "{text}");
     }
     // An ordinary failure to read is not one.
     let mut r = baseline_report();
@@ -799,7 +799,7 @@ fn caught_dwg_panics_in_other_words_are_not_known_failures() {
     assert!(!base.files["a.dwg"].opens && !base.files["b.dxf"].routes["dxf → dwg"].ok, "{base:#?}");
     // An ordinary failure the baseline has is accepted.
     assert_eq!(base.check(&run(open, save)), baseline::Verdict::default());
-    let panicked = ["a.dwg: CADCraft panicked opening it", "b.dxf (dxf → dwg): CADCraft panicked"];
+    let panicked = ["a.dwg: WulfeniteCAD panicked opening it", "b.dxf (dxf → dwg): WulfeniteCAD panicked"];
     for text in ["the DWG application object conversion failed", "the DWG proxy conversion failed"] {
         assert_eq!(base.check(&run(text, save)).regressions, panicked[..1], "{text}");
     }
@@ -871,7 +871,7 @@ fn a_panic_counting_or_comparing_what_was_read_is_a_regression() {
         let mut r = baseline_report();
         r.files[0].open_notes.push(note.into());
         let (reg, _) = verdict(&Baseline::from_report(&r), &r);
-        assert_eq!(reg, [format!("a.dxf: CADCraft panicked ({note})")]);
+        assert_eq!(reg, [format!("a.dxf: WulfeniteCAD panicked ({note})")]);
     }
     // An ordinary note is not one.
     let mut r = baseline_report();
@@ -917,7 +917,7 @@ fn a_run_that_did_not_get_so_far_is_not_judged_by_what_it_did_not_reach() {
     panicked.files[0].read = Comparison::default();
     panicked.files[0].open_notes.push("comparing what was read with the file: CRASH (panic): x".into());
     let (reg, imp) = verdict(&base, &panicked);
-    assert_eq!(reg, ["a.dxf: CADCraft panicked (comparing what was read with the file: CRASH (panic): x)"]);
+    assert_eq!(reg, ["a.dxf: WulfeniteCAD panicked (comparing what was read with the file: CRASH (panic): x)"]);
     assert!(imp.is_empty(), "{imp:?}");
 }
 

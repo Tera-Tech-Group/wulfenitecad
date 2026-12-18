@@ -50,7 +50,7 @@ fn arrayrect_columns_and_rows() {
     assert_eq!(lines(&s), 9);
 }
 
-/// The bounds are CADCraft's, which this rule leaves as they were: a count runs from 1 to what
+/// The bounds are WulfeniteCAD's, which this rule leaves as they were: a count runs from 1 to what
 /// MAXARRAY allows for the array's other counts. With MAXARRAY 100 and three rows, 0 and 34 columns
 /// are refused and 33 taken; then 4 rows are refused and 3 taken.
 #[test]

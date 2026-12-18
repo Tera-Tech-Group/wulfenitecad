@@ -76,7 +76,7 @@ fn rename_prompts_type_old_and_new_name() {
     assert!(d.block("Pump").is_some() && d.layer("New").is_some() && d.layer("Old").is_none(), "{:?}", s.log);
     assert_eq!(insert_targets(d), ["Assy", "Pump", "Pump", "Pump"]);
     assert_eq!(d.model.iter().filter(|e| matches!(e.kind, EntityKind::Line(_))).count(), 1);
-    // A type CADCraft lacks reads both names and reports.
+    // A type WulfeniteCAD lacks reads both names and reports.
     let n = s.log.len();
     s.script("-RENAME M a b\nLINE 0,0 2,0\n\n").unwrap();
     assert!(s.running.is_none(), "{}", s.prompt_text());

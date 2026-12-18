@@ -207,7 +207,7 @@ fn properties(h: &mut Hatch, p: &Value, local: Option<&[cadcraft_doc::library::P
     }
 }
 
-/// Whether the pattern called `up` (upper case) is defined: SOLID, one CADCraft defines, or a
+/// Whether the pattern called `up` (upper case) is defined: SOLID, one WulfeniteCAD defines, or a
 /// loaded .pat pattern.
 fn defined_pattern(up: &str) -> bool {
     up == "SOLID" || cadcraft_doc::library::pattern(up).is_some() || super::patfile::user_pattern(up).is_some()
@@ -488,7 +488,7 @@ pub(super) fn run_hatchedit(s: &mut Session, p: &Value) -> Result<Value> {
     if grad.is_some() && str_param(p, "pattern").map(|v| v.trim().to_ascii_uppercase()).is_some_and(|v| !v.is_empty() && v != "SOLID") {
         return Err(bad("hatchedit", "give `pattern` or `gradient`, not both"));
     }
-    // Like the prompt: a pattern must be one CADCraft defines, SOLID, or the hatches' own (a
+    // Like the prompt: a pattern must be one WulfeniteCAD defines, SOLID, or the hatches' own (a
     // pattern read from a file keeps its definition).
     let local = str_param(p, "pattern").and_then(|n| super::drawing_lines(s.try_doc()?, n.trim()));
     if let Some(up) = str_param(p, "pattern").map(|v| v.trim().to_ascii_uppercase()).filter(|v| !v.is_empty())

@@ -118,7 +118,7 @@ pub(crate) fn spline_vertices(vs: &[PolyVertex], closed: bool, segs: usize) -> V
 /// flat; otherwise only objects at the polyline's height join (a line, arc or polyline at Z 0
 /// stays off one at Z 5). Ends meet within `fuzz` in plan and within 1e-6 in height, which `fuzz`
 /// doesn't widen. After a sloped line the chain's end is at the line's far end, so the next object
-/// meets it there; AutoCAD's polyline then lies in the lines' plane, CADCraft's keeps the source's
+/// meets it there; AutoCAD's polyline then lies in the lines' plane, WulfeniteCAD's keeps the source's
 /// elevation and runs through the objects' points seen from above.
 pub(crate) fn pedit_join(s: &mut Session, h: Handle, others: &[Handle], fuzz: f64, same_height: bool) -> Result<usize> {
     let e = curves::entity(s, h)?;

@@ -1,6 +1,6 @@
 //! #1058: a layout whose page setup is in millimetres (plot paper units 1) has millimetre paper
 //! units even when the drawing's MEASUREMENT is 0, as drawings from AutoCAD often are.
-//! CADCraft read MEASUREMENT only, took the paper as inches and plotted everything 25.4 times too
+//! WulfeniteCAD read MEASUREMENT only, took the paper as inches and plotted everything 25.4 times too
 //! large, off the page.
 
 use cadcraft_doc::{Common, Drawing, EntityKind, Layout, LwPolyline, PageSetup, Space};
@@ -60,7 +60,7 @@ fn plot_paper_units_round_trip_through_dxf() {
     assert_eq!(page.paper_mm, Some(true));
     assert_eq!(cadcraft_render::sheet(&back, "SHEET").unwrap().unit_mm, 1.0);
     // A metric drawing's layouts stay in millimetres even from files that say 72 = 0 and carry
-    // no PSUNITS xdata (what earlier CADCraft versions wrote for every layout).
+    // no PSUNITS xdata (what earlier WulfeniteCAD versions wrote for every layout).
     let mut metric = Drawing::new_metric();
     metric.header.set_i64("MEASUREMENT", 1);
     let written = write_dxf(&metric);
@@ -76,7 +76,7 @@ fn plot_paper_units_round_trip_through_dxf() {
 #[test]
 fn an_explicit_inch_layout_round_trips_on_a_metric_drawing() {
     // #3249: group 72 = 0 is also what an unset layout writes, so the explicit inch choice
-    // travels in CADCraft xdata and must win over the group 72 fallback.
+    // travels in WulfeniteCAD xdata and must win over the group 72 fallback.
     let mut d = Drawing::new_metric();
     d.header.set_i64("MEASUREMENT", 1);
     let mut l = Layout::new("INCHES", 3);

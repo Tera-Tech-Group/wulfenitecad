@@ -467,7 +467,7 @@ fn draw_geometric_constraints(app: &CadApp, ui: &mut egui::Ui, painter: &egui::P
         let sp = xf.to_screen(*a);
         if xf.rect.contains(sp) {
             let r = Rect::from_center_size(sp, vec2(6.0, 6.0));
-            painter.rect_filled(r, 0.0, Color32::from_rgb(0x3d, 0x8b, 0xfd).gamma_multiply(alpha.max(0.5)));
+            painter.rect_filled(r, 0.0, crate::theme::Tokens::get().accent.gamma_multiply(alpha.max(0.5)));
         }
     }
     let cell = 18.0;

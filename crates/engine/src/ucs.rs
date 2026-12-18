@@ -6,7 +6,7 @@
 //! drawing itself stays in world coordinates: a UCS changes how points are read and shown,
 //! never the stored geometry, so it costs nothing while drawing or regenerating.
 //!
-//! CADCraft draws in the world XY plane. A UCS whose XY plane is that plane (any origin, any
+//! WulfeniteCAD draws in the world XY plane. A UCS whose XY plane is that plane (any origin, any
 //! rotation about Z) is used in full; one tilted out of it is kept and saved as it is, while
 //! points are read in the World UCS ([`Session::input_ucs`]).
 
@@ -232,7 +232,7 @@ impl Session {
     }
 
     /// The UCS points are typed in and shown in: the current one, or the World UCS while the
-    /// current one is tilted out of the XY plane (CADCraft draws in that plane).
+    /// current one is tilted out of the XY plane (WulfeniteCAD draws in that plane).
     pub fn input_ucs(&self) -> UcsFrame {
         let u = self.ucs();
         if u.is_planar() { u } else { UcsFrame::WORLD }

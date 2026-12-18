@@ -1,7 +1,7 @@
 //! Readers for the user's own linetype (`.lin`) and hatch pattern (`.pat`) files.
 //!
 //! Grammar and hostile-input capping live in [`craft_dxf::lin_pat`]; this module maps the
-//! parsed definitions into CADCraft's [`Linetype`] and [`UserPattern`] document types.
+//! parsed definitions into WulfeniteCAD's [`Linetype`] and [`UserPattern`] document types.
 
 use cadcraft_geom::Vec2;
 pub use craft_dxf::lin_pat::{MAX_DEFINITIONS, MAX_LINE_CHARS, MAX_LINETYPE_ELEMENTS, MAX_PATTERN_DASHES, MAX_PATTERN_FAMILIES, MAX_VALUE, Parsed};

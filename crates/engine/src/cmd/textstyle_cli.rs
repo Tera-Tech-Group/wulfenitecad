@@ -276,7 +276,7 @@ impl Interactive for DashStyle {
                 // No asks for the height again, as it measures in the drawing.
                 self.ask = if self.style.annotative { Ask::Orientation } else { Ask::Height };
             }
-            // CADCraft doesn't model the layout orientation: Yes is reported as not applied, not kept
+            // WulfeniteCAD doesn't model the layout orientation: Yes is reported as not applied, not kept
             Ask::Orientation => {
                 self.ask = Ask::Orientation;
                 if yes(t, false)? {

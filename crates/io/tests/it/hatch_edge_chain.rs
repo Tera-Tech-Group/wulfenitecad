@@ -94,7 +94,7 @@ fn a_non_circular_ellipse_edge_uses_ray_angles_in_both_directions() {
         let loops = loops_of(&drawing);
         let (max_x, min_y) = bounds(&loops[0]);
         assert!((max_x - expected).abs() < 1e-8 && (min_y - expected).abs() < 1e-8, "{start} {end} {ccw}: {max_x} {min_y}");
-        // CADCraft writes the sampled contour as a polyline; the geometry survives a DXF save.
+        // WulfeniteCAD writes the sampled contour as a polyline; the geometry survives a DXF save.
         let saved = cadcraft_io::write_dxf(&drawing);
         let reopened = cadcraft_io::read(saved.as_bytes(), "ellipse.dxf").unwrap();
         let (x2, y2) = bounds(&loops_of(&reopened)[0]);

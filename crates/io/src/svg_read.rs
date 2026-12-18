@@ -116,7 +116,7 @@ impl Parser {
         let mut notes = Vec::new();
         if !self.left_out.is_empty() {
             let list: Vec<String> = self.left_out.iter().map(|(k, n)| k.describe(*n)).collect();
-            notes.push(format!("SVG: CADCraft doesn't read these yet, so they were left out: {}", list.join(", ")));
+            notes.push(format!("SVG: WulfeniteCAD doesn't read these yet, so they were left out: {}", list.join(", ")));
         }
         match self.too_large {
             0 => {}
@@ -529,7 +529,7 @@ fn elliptical_params(p0: Vec2, p1: Vec2, rx: f64, ry: f64, phi: f64, large: bool
         .map(|(p, start, sweep)| (Vec2::new(p.x, p.y), start, sweep))
 }
 
-/// Convert shared SVG path segments to CADCraft's geometry types.
+/// Convert shared SVG path segments to WulfeniteCAD's geometry types.
 #[cfg(test)]
 fn parse_path(d: &str) -> Result<Vec<Subpath>> {
     use craft_svg::path_data::{Point, Segment};

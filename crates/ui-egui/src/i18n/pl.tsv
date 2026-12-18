@@ -1,6 +1,6 @@
-# CADCraft Polish localization — Echo Rozumu & Gadajło.
-# License: MIT OR Apache-2.0, as in the CADCraft project.
-# Written from CADCraft's English strings; no proprietary translations were copied.
+# WulfeniteCAD Polish localization — Echo Rozumu & Gadajło.
+# License: MIT OR Apache-2.0, as in the WulfeniteCAD project.
+# Written from WulfeniteCAD's English strings; no proprietary translations were copied.
 # UTF-8: context<TAB>English source<TAB>Polish translation.
 	  Cancel  	  Anuluj  
 	  OK  	  OK  
@@ -29,7 +29,7 @@
 	> Greater than	> Większe niż
 	A dimension style with this name already exists.	Styl wymiarowania o tej nazwie już istnieje.
 	About	O programie
-	About CADCraft	O programie CADCraft
+	About WulfeniteCAD	O programie WulfeniteCAD
 	Above	Nad
 	Above text	Nad tekstem
 	Absolute	Bezwzględne
@@ -122,7 +122,7 @@
 	ByBlock	ByBlock
 	ByColor	Według koloru
 	ByLayer	ByLayer
-	CADCraft Help	Pomoc CADCraft
+	WulfeniteCAD Help	Pomoc WulfeniteCAD
 	Cancel	Anuluj
 	Cartesian (x, y)	Kartezjańskie (x, y)
 	Center	Środek
@@ -449,7 +449,7 @@
 	JIS	JIS
 	Jog angle	Kąt załamania
 	Join	Połącz
-	Join the ArtCraft Discord…	Dołącz do Discorda ArtCraft…
+	Join the Norite Discord…	Dołącz do Discorda Norite…
 	Join us on Discord	Dołącz do nas na Discordzie
 	Justification	Wyrównanie
 	Keep dim line with text	Zachowaj linię wymiarową przy tekście
@@ -601,7 +601,7 @@
 	Offset	Odsuń
 	On	Włącz
 	On/Off	Włącz/wyłącz
-	One of the Crafting Apps by the ArtCraft team and community.	Jedna z aplikacji Crafting Apps tworzonych przez zespół ArtCraft i społeczność.
+	One of the Crafting Apps by the Norite team and community.	Jedna z aplikacji Crafting Apps tworzonych przez zespół Norite i społeczność.
 	Only the first {n} are shown.	Pokazano tylko pierwsze ({n}).
 	Open (⌘O)	Otwórz (⌘O)
 	Open 30	Otwarty 30
@@ -691,7 +691,7 @@
 	Quick Select Properties	Właściwości szybkiego zaznaczania
 	Quick Select...	Szybkie zaznaczanie...
 	QuickCalc	Szybki kalkulator
-	Quit CADCraft	Zakończ CADCraft
+	Quit WulfeniteCAD	Zakończ WulfeniteCAD
 	Radians	Radiany
 	Radius	Promień
 	Raster Image	Obraz rastrowy
@@ -1146,7 +1146,7 @@
 	⌘↩ to finish	⌘↩ — zakończ
 	Drawing as bytes	Rysunek w postaci bajtów
 	Services	Usługi
-	Hide CADCraft	Ukryj CADCraft
+	Hide WulfeniteCAD	Ukryj WulfeniteCAD
 	Hide Others	Ukryj pozostałe
 	Accessibility	Dostępność
 	Show System Cursor	Pokaż kursor systemowy
@@ -1502,7 +1502,7 @@
 	Snap type	Typ skoku
 	A drawing opened from a file keeps that file's format.	Rysunek otwarty z pliku zachowuje format tego pliku.
 	An array that would create more objects than this is refused.	Szyk tworzący więcej obiektów niż dopuszczalna liczba zostanie odrzucony.
-	CADCraft keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	CADCraft zapisuje te preferencje, tryby przyciągania do obiektów i przełączniki rysunkowe na Twoim koncie użytkownika oraz przywraca je przy uruchomieniu.
+	WulfeniteCAD keeps these preferences, object snap modes and drafting toggles for your user account and restores them when it starts.	WulfeniteCAD zapisuje te preferencje, tryby przyciągania do obiektów i przełączniki rysunkowe na Twoim koncie użytkownika oraz przywraca je przy uruchomieniu.
 	Changes apply at once and are kept for next time.	Zmiany są stosowane natychmiast i zachowywane na przyszłość.
 	Command line history	Historia wiersza poleceń
 	Copy as JSON	Kopiuj jako JSON
@@ -1694,16 +1694,16 @@ menu	Dimension	Wymiarowanie
 	(1, 2, 4, 8, 16, 32, 64, 128, or 256)	(1, 2, 4, 8, 16, 32, 64, 128 lub 256)
 	<Offset>	<Offset>
 	>> Expression	>> Wyrażenie
-	A shortcut you give wins over CADCraft's own. Changes apply at once and are kept for next time.	Przypisany skrót zastępuje domyślny skrót CADCraft. Zmiany są stosowane od razu i zapamiętywane.
+	A shortcut you give wins over WulfeniteCAD's own. Changes apply at once and are kept for next time.	Przypisany skrót zastępuje domyślny skrót WulfeniteCAD. Zmiany są stosowane od razu i zapamiętywane.
 	Add…	Dodaj…
 	Alias	Alias
 	Alias file: {file}	Plik aliasów: {file}
-	Aliases are saved in your CADCraft profile and survive restarts.	Aliasy są zapisywane w profilu CADCraft i zachowywane po ponownym uruchomieniu.
+	Aliases are saved in your WulfeniteCAD profile and survive restarts.	Aliasy są zapisywane w profilu WulfeniteCAD i zachowywane po ponownym uruchomieniu.
 	Analyze Shapes	Analizuj kształty
 	Analyze Usage	Analizuj użycie
 	Associate the hatch with the new boundary?	Powiązać kreskowanie z nową obwiednią?
 	Associative dimension priority	Priorytet wymiarowania skojarzonego
-	Back to CADCraft's shortcut	Przywróć domyślny skrót CADCraft
+	Back to WulfeniteCAD's shortcut	Przywróć domyślny skrót WulfeniteCAD
 	Backup copies are off, so the current file will be replaced.	Kopie zapasowe są wyłączone, więc bieżący plik zostanie zastąpiony.
 	Backup copy	Kopia zapasowa
 	Block Description...	Opis bloku...
@@ -1711,7 +1711,7 @@ menu	Dimension	Wymiarowanie
 	Breakline extension distance	Długość przedłużenia linii przerwania
 	Breakline symbol size	Rozmiar symbolu linii przerwania
 	Bring to front	Przenieś na wierzch
-	CADCraft is up to date.	CADCraft jest aktualny.
+	WulfeniteCAD is up to date.	WulfeniteCAD jest aktualny.
 	Change	Zmień
 	Change Properties	Zmień właściwości
 	Check for Updates…	Sprawdź aktualizacje…
@@ -2171,7 +2171,7 @@ menu	Dimension	Wymiarowanie
 	The current file is kept as {name} until the next save.	Bieżący plik zostanie zachowany jako {name} do następnego zapisu.
 	The drawing changed. Close the window and open it again.	Rysunek został zmieniony. Zamknij okno i otwórz je ponownie.
 	Use system title bar	Użyj systemowego paska tytułu
-	Show a basic title bar for the window buttons above CADCraft's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Pokaż prosty pasek tytułu z przyciskami okna nad własnym paskiem CADCraft. GNOME nie rysuje pasków tytułu dla aplikacji, więc ten nie korzysta z jego motywu.
+	Show a basic title bar for the window buttons above WulfeniteCAD's own. GNOME doesn't draw title bars for apps, so this one doesn't follow its theme.	Pokaż prosty pasek tytułu z przyciskami okna nad własnym paskiem WulfeniteCAD. GNOME nie rysuje pasków tytułu dla aplikacji, więc ten nie korzysta z jego motywu.
 	This format can't keep these objects yet: {objects}.	Ten format nie potrafi jeszcze zachować tych obiektów: {objects}.
 	Turn on time-sensitive right-click	Włącz obsługę prawego przycisku zależną od czasu
 	Turned off, a right-click while a command runs does what Right-Click Customization sets for Command mode.	Po wyłączeniu tej opcji prawy przycisk podczas polecenia działa zgodnie z ustawieniami trybu polecenia w oknie Dostosowanie prawego przycisku myszy.

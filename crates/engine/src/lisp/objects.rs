@@ -2,7 +2,7 @@
 //! and layouts (`namedobjdict`, `dictsearch`, `dictnext`, `tblobjname`, and `handent` and
 //! `entget` of such an object).
 //!
-//! CADCraft writes these objects from its own model and gives them handles only in a file, so
+//! WulfeniteCAD writes these objects from its own model and gives them handles only in a file, so
 //! they are read from the drawing's records as a DXF file of it holds them
 //! ([`crate::cmd::file::EntityCodec::objects`]). Each object gets an entity name that stays the
 //! same for the drawing's session: the handle the drawing's file gave it, when the drawing was

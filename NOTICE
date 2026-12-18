@@ -1,10 +1,16 @@
+WulfeniteCAD
+Copyright (c) Norite.
+WulfeniteCAD is part of the Norite Suite. It is based on CADCraft by the ArtCraft Team and the
+CADCraft contributors, licensed under the MIT License or the Apache License, Version 2.0
+(LICENSE-MIT, LICENSE-APACHE). The upstream copyright and licence terms are unchanged:
+
 CADCraft
 Copyright (c) 2026 ArtCraft Team and the CADCraft contributors.
 Licensed under the MIT License or the Apache License, Version 2.0, at your option
 (LICENSE-MIT, LICENSE-APACHE).
 
-The ArtCraft name, wordmark and logos in docs/brand/ are trademarks of the ArtCraft Team. They are
-not open source and are not covered by the license above; their terms are in
+The Norite name, wordmark, seven-grain symbol, and WulfeniteCAD name and icon are trademarks of
+Norite. They are not open source and are not covered by the license above; their terms are in
 docs/brand/LICENSE-brand.txt.
 
 Third-party material
@@ -439,12 +445,12 @@ layout and behavior. ACadSharp remains the attributed origin of the existing rea
 writer code described above.
 
 
-CADCraft's icons, drafting font, hatch patterns and linetypes are drawn or defined in code.
+WulfeniteCAD's icons, drafting font, hatch patterns and linetypes are drawn or defined in code.
 The UI also bundles the egui font inputs described below. The per-file list is in ATTRIBUTION.md.
 Builds made with the optional craft-fonts input (CRAFT_FONTS_DIR) embed the fonts listed in its
 ATTRIBUTION.md, each under the SIL Open Font License 1.1.
 
-CADCraft is an independent project and is not affiliated with, sponsored by or endorsed by
+WulfeniteCAD is an independent project and is not affiliated with, sponsored by or endorsed by
 Autodesk, Inc. AutoCAD and DWG are trademarks of Autodesk, Inc.
 
 
@@ -601,7 +607,7 @@ Original src/avx2/fdct.rs opening notice
 PDF import dependency notices
 =============================
 
-The PDF import mapping and synthetic tests derive from CADCraft PR #2787,
+The PDF import mapping and synthetic tests derive from WulfeniteCAD PR #2787,
 commit ec17f63f189d1dccf91357701f9bba243ca88dd5 (MIT OR Apache-2.0).
 Local adaptations retain the project licences.
 
