@@ -1,5 +1,11 @@
 # Windows, Linux and macOS release-ref nightly: supervised manual go-live
 
+> This repository does not carry `nightly.yml`, `nightly-sign.yml`,
+> `nightly-dispatch.yml`, or `.github/nightly-signing-policy.json`. The notes
+> below describe the upstream ArtCraft nightly flow and are not the
+> WulfeniteCAD release path. Signed releases use `.github/workflows/release.yml`
+> and the `release` environment.
+
 **Enabled for supervised manual runs, not yet qualified.** The producer (`nightly.yml`, main) and the
 signer (`nightly-sign.yml`, on the dedicated `nightly-signer` branch) keep only their exact context
 guards and run when one of the reviewed manual actors dispatches them. There is no schedule yet. The
