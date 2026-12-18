@@ -1,53 +1,53 @@
 {
-  "id": "cadcraft",
-  "name": "CADCraft",
-  "upgradeCode": "119D7D76-0167-4A9E-8F37-09DA0235F68E",
+  "id": "wulfenitecad",
+  "name": "WulfeniteCAD",
+  "upgradeCode": "1B8ED96C-BED9-4166-9245-16763CBE636B",
   "sources": [
-    "cadcraft.wxs"
+    "wulfenitecad.wxs"
   ],
-  "icon": "assets/app-icon/cadcraft.ico",
+  "icon": "assets/app-icon/wulfenitecad.ico",
   "localization": [],
   "extensions": [
     "UI"
   ],
   "payloads": [
-    "cadcraft-cli.exe",
-    "cadcraft.exe"
+    "wulfenitecad-cli.exe",
+    "wulfenitecad.exe"
   ],
   "registry": [
     [
       "-1",
-      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\cadcraft.exe",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\wulfenitecad.exe",
       "",
       "[#CadcraftExe]"
     ],
     [
       "-1",
-      "Software\\Classes\\Applications\\cadcraft.exe\\shell\\open\\command",
+      "Software\\Classes\\Applications\\wulfenitecad.exe\\shell\\open\\command",
       "",
       "\"[#CadcraftExe]\" \"%1\""
     ],
     [
       "-1",
       "Software\\Classes\\.dxf\\OpenWithProgids",
-      "CADCraft.Drawing",
+      "WulfeniteCAD.Drawing",
       ""
     ],
     [
       "-1",
       "Software\\Classes\\.dwg\\OpenWithProgids",
-      "CADCraft.Drawing",
+      "WulfeniteCAD.Drawing",
       ""
     ],
     [
       "-1",
-      "Software\\Classes\\CADCraft.Drawing\\shell\\open\\command",
+      "Software\\Classes\\WulfeniteCAD.Drawing\\shell\\open\\command",
       "",
       "\"[#CadcraftExe]\" \"%1\""
     ],
     [
       "-1",
-      "Software\\Learning Machines LLC\\CADCraft",
+      "Software\\WulfeniteCAD",
       "DesktopShortcut",
       "1"
     ]

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # App-owned GUI-only Nightly for macOS, compile step only (no signing material):
 #
-#   $DIST/cadcraft-<version>-macos-$ARCH-nightly.zip   CADCraft Nightly.app, unsigned
+#   $DIST/cadcraft-<version>-macos-$ARCH-nightly.zip   WulfeniteCAD Nightly.app, unsigned
 #
 # Usage: packaging/macos/nightly.sh --arch aarch64|x86_64
 #
@@ -37,9 +37,9 @@ nightly_compile_gui
 
 APP="$NIGHTLY_WORK/stage/$MAC_NIGHTLY_APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/docs"
-cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/CADCraft"
-chmod 755 "$APP/Contents/MacOS/CADCraft"
-cp "$ROOT/assets/app-icon/cadcraft-nightly.icns" "$APP/Contents/Resources/cadcraft-nightly.icns"
+cp "$NIGHTLY_GUI" "$APP/Contents/MacOS/WulfeniteCAD"
+chmod 755 "$APP/Contents/MacOS/WulfeniteCAD"
+cp "$ROOT/assets/app-icon/wulfenitecad-nightly.icns" "$APP/Contents/Resources/wulfenitecad-nightly.icns"
 # Launcher admits notices under Resources/docs, not beside the icon.
 nightly_copy_notices "$APP/Contents/Resources/docs"
 # The private mktemp cwd is the helper authority root: stage the template inside it.

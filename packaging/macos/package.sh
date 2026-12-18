@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Build, sign and (optionally) notarize the macOS release artifacts:
 #
-#   $DIST/cadcraft-<version>-macos-<arch>.dmg          CADCraft.app on a drag-to-Applications DMG, with
-#                                                      cadcraft-cli in Contents/MacOS for the ArtCraft Launcher
-#   $DIST/cadcraft-cli-<version>-macos-<arch>.zip      the headless CLI
+#   $DIST/cadcraft-<version>-macos-<arch>.dmg          WulfeniteCAD.app on a drag-to-Applications DMG, with
+#                                                      wulfenitecad-cli in Contents/MacOS for the ArtCraft Launcher
+#   $DIST/wulfenitecad-cli-<version>-macos-<arch>.zip      the headless CLI
 #
 # Usage: packaging/macos/package.sh [--arch universal|aarch64|x86_64] [--skip-build]
 #
@@ -40,9 +40,9 @@ export MACOSX_DEPLOYMENT_TARGET=11.0
 IDENTITY="${MACOS_SIGN_IDENTITY:--}"
 SHORT_VERSION="${VERSION%%-*}"
 WORK="$CARGO_TARGET_DIR/macos-package"
-APP="$WORK/CADCraft.app"
+APP="$WORK/WulfeniteCAD.app"
 DMG="$DIST/cadcraft-$VERSION-macos-$ARCH.dmg"
-CLI_ZIP="$DIST/cadcraft-cli-$VERSION-macos-$ARCH.zip"
+CLI_ZIP="$DIST/wulfenitecad-cli-$VERSION-macos-$ARCH.zip"
 
 NOTARIZE=0
 if [[ "$IDENTITY" = "-" ]]; then
@@ -53,7 +53,7 @@ else
   warn "macOS: APPLE_ID / APPLE_PASSWORD / APPLE_TEAM_ID incomplete; signed but not notarized"
 fi
 
-echo "==> CADCraft $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $NOTARIZE"
+echo "==> WulfeniteCAD $VERSION for macOS ($ARCH), identity: $IDENTITY, notarize: $NOTARIZE"
 
 # ---- build -------------------------------------------------------------------------------------
 if [[ "$SKIP_BUILD" = 0 ]]; then
@@ -69,7 +69,7 @@ case "$ARCH" in
   aarch64)   want_archs="arm64" ;;
   x86_64)    want_archs="x86_64" ;;
 esac
-for bin in cadcraft cadcraft-cli; do
+for bin in wulfenitecad wulfenitecad-cli; do
   inputs=()
   for t in "${TARGETS[@]}"; do inputs+=("$CARGO_TARGET_DIR/$t/release/$bin"); done
   if [[ "${#inputs[@]}" -eq 1 ]]; then
@@ -127,15 +127,15 @@ notarize() {
   fi
 }
 
-# ---- CADCraft.app ----------------------------------------------------------------------------
+# ---- WulfeniteCAD.app ----------------------------------------------------------------------------
 echo "==> assembling $APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Executable and icon carry the display name (CFBundleExecutable / CFBundleIconFile).
-cp "$WORK/bin/cadcraft" "$APP/Contents/MacOS/CADCraft"
+cp "$WORK/bin/wulfenitecad" "$APP/Contents/MacOS/WulfeniteCAD"
 # The CLI beside the app: the ArtCraft Launcher lists an installed app for AI agents only when
-# `cadcraft-cli` sits next to its executable, and `cadcraft-cli mcp` starts the app from there.
-cp "$WORK/bin/cadcraft-cli" "$APP/Contents/MacOS/cadcraft-cli"
-cp "$ROOT/assets/app-icon/cadcraft.icns" "$APP/Contents/Resources/CADCraft.icns"
+# `wulfenitecad-cli` sits next to its executable, and `wulfenitecad-cli mcp` starts the app from there.
+cp "$WORK/bin/wulfenitecad-cli" "$APP/Contents/MacOS/wulfenitecad-cli"
+cp "$ROOT/assets/app-icon/wulfenitecad.icns" "$APP/Contents/Resources/WulfeniteCAD.icns"
 # The licences and the bundled dependency font notices are installed before the app is signed.
 cp "$ROOT/LICENSE-MIT" "$ROOT/LICENSE-APACHE" "$ROOT/NOTICE" "$ROOT/ATTRIBUTION.md" \
   "$APP/Contents/Resources/"
@@ -149,14 +149,14 @@ printf 'APPL????' >"$APP/Contents/PkgInfo"
 
 # Sign inside-out: nested code first, then the bundle itself (no --deep on the final signature).
 # The nested code is the CLI and the main executable; frameworks/helpers would be signed here too.
-sign --options runtime "$APP/Contents/MacOS/cadcraft-cli"
-sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/CADCraft"
+sign --options runtime "$APP/Contents/MacOS/wulfenitecad-cli"
+sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP/Contents/MacOS/WulfeniteCAD"
 sign --options runtime --entitlements "$HERE/entitlements.plist" "$APP"
 codesign --verify --strict --deep --verbose=2 "$APP"
 
 if [[ "$NOTARIZE" = 1 ]]; then
-  ditto -c -k --keepParent "$APP" "$WORK/CADCraft-notarize.zip"
-  notarize "$WORK/CADCraft-notarize.zip"
+  ditto -c -k --keepParent "$APP" "$WORK/WulfeniteCAD-notarize.zip"
+  notarize "$WORK/WulfeniteCAD-notarize.zip"
   stapler_retry staple "$APP"
   stapler_retry validate "$APP"
   spctl --assess --type execute -vvv "$APP"
@@ -166,7 +166,7 @@ fi
 echo "==> building $DMG"
 STAGE="$WORK/dmg"
 mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/CADCraft.app"
+ditto "$APP" "$STAGE/WulfeniteCAD.app"
 ln -s /Applications "$STAGE/Applications"
 # Finder window layout: background, icon size and positions (packaging/macos/dmg/README.md).
 mkdir -p "$STAGE/.background"
@@ -176,7 +176,7 @@ rm -f "$DMG" "$WORK/raw.dmg"
 # makehybrid + convert builds the image without attaching a device, unlike `create -srcfolder`,
 # which is flaky on CI runners ("Resource busy") and hangs in sandboxed sessions.
 # The volume name has no version: .DS_Store finds the background through an alias that includes it.
-hdiutil makehybrid -hfs -hfs-volume-name "CADCraft" -hfs-openfolder "$STAGE" -o "$WORK/raw.dmg" "$STAGE"
+hdiutil makehybrid -hfs -hfs-volume-name "WulfeniteCAD" -hfs-openfolder "$STAGE" -o "$WORK/raw.dmg" "$STAGE"
 hdiutil convert "$WORK/raw.dmg" -format UDZO -imagekey zlib-level=9 -o "$DMG"
 rm -f "$WORK/raw.dmg"
 sign "$DMG"
@@ -190,12 +190,12 @@ fi
 
 # ---- CLI ---------------------------------------------------------------------------------------
 echo "==> building $CLI_ZIP"
-CLI_DIR="$WORK/cadcraft-cli-$VERSION-macos-$ARCH"
+CLI_DIR="$WORK/wulfenitecad-cli-$VERSION-macos-$ARCH"
 mkdir -p "$CLI_DIR"
-cp "$WORK/bin/cadcraft-cli" "$CLI_DIR/"
+cp "$WORK/bin/wulfenitecad-cli" "$CLI_DIR/"
 copy_docs "$CLI_DIR"
-sign --options runtime "$CLI_DIR/cadcraft-cli"
-codesign --verify --strict --verbose=2 "$CLI_DIR/cadcraft-cli"
+sign --options runtime "$CLI_DIR/wulfenitecad-cli"
+codesign --verify --strict --verbose=2 "$CLI_DIR/wulfenitecad-cli"
 rm -f "$CLI_ZIP"
 ditto -c -k --keepParent "$CLI_DIR" "$CLI_ZIP"
 # A bare Mach-O can't carry a stapled ticket; Gatekeeper looks the notarization up online.
@@ -203,13 +203,13 @@ if [[ "$NOTARIZE" = 1 ]]; then notarize "$CLI_ZIP"; fi
 
 HOST_ARCH="$(uname -m)"
 if [[ "$ARCH" = universal || ( "$ARCH" = aarch64 && "$HOST_ARCH" = arm64 ) || ( "$ARCH" = x86_64 && "$HOST_ARCH" = x86_64 ) ]]; then
-  "$WORK/bin/cadcraft-cli" --version
-  "$APP/Contents/MacOS/cadcraft-cli" --version
+  "$WORK/bin/wulfenitecad-cli" --version
+  "$APP/Contents/MacOS/wulfenitecad-cli" --version
 elif [[ "$ARCH" = x86_64 ]] && arch -x86_64 /usr/bin/true 2>/dev/null; then
-  arch -x86_64 "$WORK/bin/cadcraft-cli" --version
-  arch -x86_64 "$APP/Contents/MacOS/cadcraft-cli" --version
+  arch -x86_64 "$WORK/bin/wulfenitecad-cli" --version
+  arch -x86_64 "$APP/Contents/MacOS/wulfenitecad-cli" --version
 else
-  warn "macOS: skipped cadcraft-cli --version (cannot execute $ARCH binary on $HOST_ARCH host without Rosetta)"
+  warn "macOS: skipped wulfenitecad-cli --version (cannot execute $ARCH binary on $HOST_ARCH host without Rosetta)"
 fi
 echo "==> done"
 ls -lh "$DMG" "$CLI_ZIP"

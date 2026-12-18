@@ -17,7 +17,7 @@
   timestamp server, ...). Optional overrides: WINDOWS_TIMESTAMP_URL, SIGNTOOL (path to signtool.exe).
 
 .EXAMPLE
-  pwsh packaging/windows/sign.ps1 dist/cadcraft.exe dist/Designcraft.msi
+  pwsh packaging/windows/sign.ps1 dist/wulfenitecad.exe dist/Designcraft.msi
 #>
 param(
   [Parameter(Position = 0, ValueFromRemainingArguments = $true)]
@@ -84,7 +84,7 @@ if (-not $haveCert -and -not $haveAzure) {
 }
 
 $script:SignTool = Find-SignTool
-$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'CADCraft', '/du', 'https://github.com/storytold/cadcraft')
+$common = @('sign', '/v', '/fd', 'SHA256', '/td', 'SHA256', '/d', 'WulfeniteCAD', '/du', 'https://github.com/Tera-Tech-Group/wulfenitecad')
 $tmp = Join-Path ([IO.Path]::GetTempPath()) "cadcraft-sign-$PID"
 New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 

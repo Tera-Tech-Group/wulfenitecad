@@ -3,8 +3,8 @@
 # Stable packaging (package.sh, verify.sh) does not source this file. The text checks take tool output
 # as arguments, so packaging/macos/nightly_sign_tests.py runs them without macOS.
 
-MAC_NIGHTLY_APP='CADCraft Nightly.app'
-MAC_NIGHTLY_ID='ai.storyteller.cadcraft.nightly'
+MAC_NIGHTLY_APP='WulfeniteCAD Nightly.app'
+MAC_NIGHTLY_ID='studio.norite.wulfenitecad.nightly'
 # The release environment's names, as stable release.yml passes them (packaging/macos/import-cert.sh).
 MAC_NIGHTLY_SECRETS=(APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD KEYCHAIN_PASSWORD APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID)
 
@@ -80,7 +80,7 @@ with zipfile.ZipFile(archive) as z:
 PY
 }
 
-# An unpacked payload directory holds exactly the GUI-only Nightly bundle: one thin CADCraft
+# An unpacked payload directory holds exactly the GUI-only Nightly bundle: one thin WulfeniteCAD
 # executable, the Nightly identity and the exact version (no numeric fallback), no CLI, no links or special
 # files, no document or URL types.
 mac_nightly_check_bundle() {
@@ -91,16 +91,16 @@ mac_nightly_check_bundle() {
   entries="$(ls -A "$payload")"
   [[ "$entries" == "$MAC_NIGHTLY_APP" && -d "$app" && ! -L "$app" ]] || mac_nightly_die "the archive must hold exactly $MAC_NIGHTLY_APP"
   [[ -z "$(find "$payload" ! -type f ! -type d -print -quit)" ]] || mac_nightly_die 'the bundle contains links or special files'
-  [[ "$(ls -A "$app/Contents/MacOS")" == CADCraft ]] || mac_nightly_die 'Contents/MacOS must hold only the CADCraft GUI (no CLI)'
-  [[ -f "$app/Contents/MacOS/CADCraft" && -x "$app/Contents/MacOS/CADCraft" ]] || mac_nightly_die 'missing executable GUI'
-  [[ "$(lipo -archs "$app/Contents/MacOS/CADCraft")" == "$cpu" ]] || mac_nightly_die "the GUI must be thin $cpu"
+  [[ "$(ls -A "$app/Contents/MacOS")" == WulfeniteCAD ]] || mac_nightly_die 'Contents/MacOS must hold only the WulfeniteCAD GUI (no CLI)'
+  [[ -f "$app/Contents/MacOS/WulfeniteCAD" && -x "$app/Contents/MacOS/WulfeniteCAD" ]] || mac_nightly_die 'missing executable GUI'
+  [[ "$(lipo -archs "$app/Contents/MacOS/WulfeniteCAD")" == "$cpu" ]] || mac_nightly_die "the GUI must be thin $cpu"
   plist="$app/Contents/Info.plist"
-  for key in CFBundleIdentifier CFBundleExecutable CADCraftVersion; do
+  for key in CFBundleIdentifier CFBundleExecutable WulfeniteCADVersion; do
     value="$(plutil -extract "$key" raw -o - "$plist")" || mac_nightly_die "Info.plist has no $key"
     case "$key" in
       CFBundleIdentifier) [[ "$value" == "$MAC_NIGHTLY_ID" ]] ;;
-      CFBundleExecutable) [[ "$value" == CADCraft ]] ;;
-      CADCraftVersion) [[ "$value" == "$version" ]] ;;
+      CFBundleExecutable) [[ "$value" == WulfeniteCAD ]] ;;
+      WulfeniteCADVersion) [[ "$value" == "$version" ]] ;;
     esac || mac_nightly_die "Info.plist $key is not the prepared Nightly identity"
   done
   for key in CFBundleDocumentTypes CFBundleURLTypes UTExportedTypeDeclarations UTImportedTypeDeclarations; do

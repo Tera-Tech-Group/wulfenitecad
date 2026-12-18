@@ -13,8 +13,6 @@ on:
       - .github/workflows/freebsd.yml
       - packaging/freebsd/**
       - packaging/env.sh
-  schedule:
-    - cron: "27 3 * * *"
   workflow_dispatch:
 
 concurrency:

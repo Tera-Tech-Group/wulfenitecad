@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Repackage a CADCraft Linux tarball as a single-file Flatpak bundle:
+# Repackage a WulfeniteCAD Linux tarball as a single-file Flatpak bundle:
 #
 #   $DIST/cadcraft-<version>-linux-<arch>.flatpak
 #
@@ -10,13 +10,13 @@
 # Needs flatpak, flatpak-builder and the SVG pixbuf loader (librsvg2-common) for the host's
 # `appstreamcli compose`; the freedesktop runtime and SDK named in the manifest are
 # installed per-user from Flathub. Unless --no-test, the bundle is then installed per-user and
-# `cadcraft-cli --version` is run inside the sandbox as a smoke test.
-# Manifest: packaging/linux/flatpak/ai.storyteller.cadcraft.bundle.yml.
+# `wulfenitecad-cli --version` is run inside the sandbox as a smoke test.
+# Manifest: packaging/linux/flatpak/studio.norite.wulfenitecad.bundle.yml.
 set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.cadcraft
+APP_ID=studio.norite.wulfenitecad
 FLATPAK_ID="$APP_ID"
 # The remote indexes both app IDs on the stable ref branch; IDs isolate installations.
 FLATPAK_BRANCH=stable
@@ -51,16 +51,16 @@ for tool in flatpak flatpak-builder; do
   command -v "$tool" >/dev/null || { echo "error: $tool not found (apt install flatpak flatpak-builder librsvg2-common)" >&2; exit 1; }
 done
 
-echo "==> CADCraft $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
+echo "==> WulfeniteCAD $VERSION Flatpak bundle for $ARCH from $(basename "$TARBALL")"
 
 WORK="$CARGO_TARGET_DIR/flatpak-bundle"
 rm -rf "$WORK"
 mkdir -p "$WORK/stage"
 tar -xzf "$TARBALL" -C "$WORK/stage" --strip-components=1
-[[ -x "$WORK/stage/bin/cadcraft" ]] || { echo "error: $TARBALL has no bin/cadcraft" >&2; exit 1; }
+[[ -x "$WORK/stage/bin/wulfenitecad" ]] || { echo "error: $TARBALL has no bin/wulfenitecad" >&2; exit 1; }
 if [[ "$FLATPAK_ID" != "$APP_ID" ]]; then
-  mv "$WORK/stage/bin/cadcraft" "$WORK/stage/bin/cadcraft-bin"
-  cat >"$WORK/stage/bin/cadcraft" <<'WRAPPER'
+  mv "$WORK/stage/bin/wulfenitecad" "$WORK/stage/bin/wulfenitecad-bin"
+  cat >"$WORK/stage/bin/wulfenitecad" <<'WRAPPER'
 #!/bin/sh
 # The bundled nightly starts the GUI with this channel's own launch profile. The sandbox's own
 # data folder belongs to the nightly app id, so the profile stays inside it.
@@ -68,33 +68,33 @@ set -eu
 case "${1-}" in
   # The Launcher already named the profile (its version query does too); never pass it twice. A
   # plain version query answers without touching any profile.
-  --launch-profile | --version | -V) exec /app/libexec/cadcraft "$@" ;;
+  --launch-profile | --version | -V) exec /app/libexec/wulfenitecad "$@" ;;
 esac
-profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.var/app/ai.storyteller.cadcraft.nightly/data}"
-exec /app/libexec/cadcraft \
+profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.var/app/studio.norite.wulfenitecad.nightly/data}"
+exec /app/libexec/wulfenitecad \
   --launch-profile nightly-v1 --profile-root "$profile_base/cadcraft-nightly" -- "$@"
 WRAPPER
-  chmod 755 "$WORK/stage/bin/cadcraft"
+  chmod 755 "$WORK/stage/bin/wulfenitecad"
   sed -e "s|^Icon=$APP_ID$|Icon=$FLATPAK_ID|" \
-      -e "s|^Name=CADCraft$|Name=CADCraft Nightly|" \
-      -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.cadcraft.nightly-v1|' \
+      -e "s|^Name=WulfeniteCAD$|Name=WulfeniteCAD Nightly|" \
+      -e 's|^StartupWMClass=.*|StartupWMClass=studio.norite.wulfenitecad.nightly-v1|' \
       -e '/^MimeType=/d' \
       "$WORK/stage/share/applications/$APP_ID.desktop" >"$WORK/stage/share/applications/$FLATPAK_ID.desktop"
   rm -f "$WORK/stage/share/applications/$APP_ID.desktop"
   sed -e "s|<id>$APP_ID</id>|<id>$FLATPAK_ID</id>|g" \
-      -e "s|<name>CADCraft</name>|<name>CADCraft Nightly</name>|g" \
+      -e "s|<name>WulfeniteCAD</name>|<name>WulfeniteCAD Nightly</name>|g" \
       -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$FLATPAK_ID.desktop</launchable>|g" \
       -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$FLATPAK_ID</icon>|g" \
       "$WORK/stage/share/metainfo/$APP_ID.metainfo.xml" >"$WORK/stage/share/metainfo/$FLATPAK_ID.metainfo.xml"
   rm -f "$WORK/stage/share/metainfo/$APP_ID.metainfo.xml"
   mv "$WORK/stage/share/mime/packages/$APP_ID.xml" "$WORK/stage/share/mime/packages/$FLATPAK_ID.xml"
   rm -rf "$WORK/stage/share/icons/hicolor"
-  NIGHTLY_ICON="$ROOT/assets/app-icon/cadcraft-nightly.png"
+  NIGHTLY_ICON="$ROOT/assets/app-icon/wulfenitecad-nightly.png"
   [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
   install -Dm644 "$NIGHTLY_ICON" \
     "$WORK/stage/share/icons/hicolor/256x256/apps/$FLATPAK_ID.png"
-  sed -e "s|ai\.storyteller\.cadcraft|$FLATPAK_ID|g" \
-      -e 's|- install -Dm755 bin/cadcraft /app/bin/cadcraft|- install -Dm755 bin/cadcraft-bin /app/libexec/cadcraft\n      - install -Dm755 bin/cadcraft /app/bin/cadcraft|' \
+  sed -e "s|studio\.norite\.wulfenitecad|$FLATPAK_ID|g" \
+      -e 's|- install -Dm755 bin/wulfenitecad /app/bin/wulfenitecad|- install -Dm755 bin/wulfenitecad-bin /app/libexec/wulfenitecad\n      - install -Dm755 bin/wulfenitecad /app/bin/wulfenitecad|' \
       "$HERE/flatpak/$APP_ID.bundle.yml" >"$WORK/$FLATPAK_ID.yml"
 else
   cp "$HERE/flatpak/$APP_ID.bundle.yml" "$WORK/$FLATPAK_ID.yml"
@@ -119,7 +119,7 @@ fi
 if [[ "$TEST" = 1 ]]; then
   flatpak install --user -y --noninteractive --reinstall "$OUT"
   flatpak info --user "$FLATPAK_ID"
-  flatpak run --command=cadcraft-cli "$FLATPAK_ID" --version
+  flatpak run --command=wulfenitecad-cli "$FLATPAK_ID" --version
   flatpak run --command=sh "$FLATPAK_ID" -c 'ls /app/share/applications /app/share/metainfo /app/share/mime/packages /app/share/icons/hicolor/*/apps'
 fi
 echo "==> done"

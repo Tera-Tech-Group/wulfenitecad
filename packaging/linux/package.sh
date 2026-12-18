@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build and package CADCraft for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
+# Build and package WulfeniteCAD for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
 #
 #   $DIST/cadcraft-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
 #   $DIST/cadcraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
@@ -17,7 +17,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.cadcraft
+APP_ID=studio.norite.wulfenitecad
 
 SKIP_BUILD=0
 FORMATS="appimage deb rpm tar"
@@ -45,7 +45,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export CADCRAFT_MAINTAINER="${CADCRAFT_MAINTAINER:-CADCraft maintainers <cadcraft@storyteller.ai>}"
+export CADCRAFT_MAINTAINER="${CADCRAFT_MAINTAINER:-WulfeniteCAD maintainers <support@norite.studio>}"
 IS_NIGHTLY=0
 if [[ "${CADCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
@@ -59,9 +59,9 @@ if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   exit 2
 fi
 
-echo "==> CADCraft $VERSION for Linux $ARCH ($FORMATS, channel=${CADCRAFT_BUILD_CHANNEL:-stable})"
+echo "==> WulfeniteCAD $VERSION for Linux $ARCH ($FORMATS, channel=${CADCRAFT_BUILD_CHANNEL:-stable})"
 
-# The man-and-completions example writes cadcraft-cli's man pages and shell completions below. It
+# The man-and-completions example writes wulfenitecad-cli's man pages and shell completions below. It
 # is built in its own cargo run: built with the binaries, its dev-dependencies' features would be
 # unified into them.
 if [[ "$SKIP_BUILD" = 0 ]]; then
@@ -79,12 +79,12 @@ STAGE="$WORK/root"
 rm -rf "$WORK"
 
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
-install -Dm755 "$BIN/cadcraft" "$STAGE/usr/bin/cadcraft"
-install -Dm755 "$BIN/cadcraft-cli" "$STAGE/usr/bin/cadcraft-cli"
-"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/cadcraft" "$STAGE/usr/bin/cadcraft-cli" 2>/dev/null || true
+install -Dm755 "$BIN/wulfenitecad" "$STAGE/usr/bin/wulfenitecad"
+install -Dm755 "$BIN/wulfenitecad-cli" "$STAGE/usr/bin/wulfenitecad-cli"
+"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/wulfenitecad" "$STAGE/usr/bin/wulfenitecad-cli" 2>/dev/null || true
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
-  sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.cadcraft.nightly-v1|' \
+  sed -e 's|^StartupWMClass=.*|StartupWMClass=studio.norite.wulfenitecad.nightly-v1|' \
       "$STAGE/usr/share/applications/$APP_ID.desktop" >"$STAGE/usr/share/applications/$APP_ID.desktop.tmp"
   mv "$STAGE/usr/share/applications/$APP_ID.desktop.tmp" "$STAGE/usr/share/applications/$APP_ID.desktop"
 fi
@@ -94,17 +94,17 @@ sed -e "s/@VERSION@/$VERSION/g" -e "s/@DATE@/$CADCRAFT_BUILD_DATE/g" \
   "$HERE/$APP_ID.metainfo.xml.in" >"$STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
 mkdir -p "$STAGE/usr/share/icons"
 cp -R "$ROOT/assets/app-icon/hicolor" "$STAGE/usr/share/icons/"
-mkdir -p "$STAGE/usr/share/doc/cadcraft"
-copy_docs "$STAGE/usr/share/doc/cadcraft"
-# cadcraft-cli's man pages and shell completions, from its clap definition, written by the
+mkdir -p "$STAGE/usr/share/doc/wulfenitecad"
+copy_docs "$STAGE/usr/share/doc/wulfenitecad"
+# wulfenitecad-cli's man pages and shell completions, from its clap definition, written by the
 # example built above. A cross build runs it through $EMULATOR, like the --version check at the
 # end, and leaves them out without one, as a --skip-build run whose prebuilt binaries came without
 # the example does. zsh reads site-functions on Fedora and openSUSE.
 CLI_DOCS="$BIN/examples/man-and-completions"
 if [[ -n "${CROSS_TARGET:-}" ]] && [[ -z "${EMULATOR:-}" ]]; then
-  warn "no EMULATOR to run the $CROSS_TARGET build, so cadcraft-cli's man pages and completions are left out"
+  warn "no EMULATOR to run the $CROSS_TARGET build, so wulfenitecad-cli's man pages and completions are left out"
 elif [[ ! -x "$CLI_DOCS" ]]; then
-  warn "$CLI_DOCS is not built, so cadcraft-cli's man pages and completions are left out"
+  warn "$CLI_DOCS is not built, so wulfenitecad-cli's man pages and completions are left out"
 else
   if [[ -n "${CROSS_TARGET:-}" ]]; then
     "$EMULATOR" "$CLI_DOCS" "$WORK/cli-docs"
@@ -112,9 +112,9 @@ else
     "$CLI_DOCS" "$WORK/cli-docs"
   fi
   install -Dm644 -t "$STAGE/usr/share/man/man1" "$WORK"/cli-docs/*.1
-  install -Dm644 "$WORK/cli-docs/cadcraft-cli.bash" "$STAGE/usr/share/bash-completion/completions/cadcraft-cli"
-  install -Dm644 "$WORK/cli-docs/_cadcraft-cli" "$STAGE/usr/share/zsh/site-functions/_cadcraft-cli"
-  install -Dm644 "$WORK/cli-docs/cadcraft-cli.fish" "$STAGE/usr/share/fish/vendor_completions.d/cadcraft-cli.fish"
+  install -Dm644 "$WORK/cli-docs/wulfenitecad-cli.bash" "$STAGE/usr/share/bash-completion/completions/wulfenitecad-cli"
+  install -Dm644 "$WORK/cli-docs/_wulfenitecad-cli" "$STAGE/usr/share/zsh/site-functions/_wulfenitecad-cli"
+  install -Dm644 "$WORK/cli-docs/wulfenitecad-cli.fish" "$STAGE/usr/share/fish/vendor_completions.d/wulfenitecad-cli.fish"
 fi
 
 if command -v desktop-file-validate >/dev/null; then
@@ -151,9 +151,9 @@ if has deb || has rpm; then
   export VERSION
   export NFPM_ARCH="$DEB_ARCH"
   NFPM_STAGE="$STAGE"
-  export NFPM_NAME="cadcraft"
-  export NFPM_BIN="cadcraft"
-  export NFPM_CLI="cadcraft-cli"
+  export NFPM_NAME="wulfenitecad"
+  export NFPM_BIN="wulfenitecad"
+  export NFPM_CLI="wulfenitecad-cli"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
     export NFPM_NAME="cadcraft-nightly"
@@ -162,7 +162,7 @@ if has deb || has rpm; then
     NFPM_STAGE="$WORK/nfpm-root"
     rm -rf "$NFPM_STAGE"
     cp -R "$STAGE" "$NFPM_STAGE"
-    install -Dm755 "$NFPM_STAGE/usr/bin/cadcraft" "$NFPM_STAGE/usr/lib/cadcraft-nightly/cadcraft"
+    install -Dm755 "$NFPM_STAGE/usr/bin/wulfenitecad" "$NFPM_STAGE/usr/lib/wulfenitecad-nightly/wulfenitecad"
     cat >"$NFPM_STAGE/usr/bin/$NFPM_BIN" <<'WRAPPER'
 #!/bin/sh
 # Start the Nightly GUI the flavor's way: this channel's own launch profile, so an installed
@@ -171,40 +171,40 @@ set -eu
 case "${1-}" in
   # The Launcher already named the profile (its version query does too); never pass it twice. A
   # plain version query answers without touching any profile.
-  --launch-profile | --version | -V) exec /usr/lib/cadcraft-nightly/cadcraft "$@" ;;
+  --launch-profile | --version | -V) exec /usr/lib/wulfenitecad-nightly/wulfenitecad "$@" ;;
 esac
 profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.local/share}"
-exec /usr/lib/cadcraft-nightly/cadcraft \
+exec /usr/lib/wulfenitecad-nightly/wulfenitecad \
   --launch-profile nightly-v1 --profile-root "$profile_base/cadcraft-nightly" -- "$@"
 WRAPPER
     chmod 755 "$NFPM_STAGE/usr/bin/$NFPM_BIN"
-    rm -f "$NFPM_STAGE/usr/bin/cadcraft"
-    install -m755 "$NFPM_STAGE/usr/bin/cadcraft-cli" "$NFPM_STAGE/usr/lib/cadcraft-nightly/cadcraft-cli"
+    rm -f "$NFPM_STAGE/usr/bin/wulfenitecad"
+    install -m755 "$NFPM_STAGE/usr/bin/wulfenitecad-cli" "$NFPM_STAGE/usr/lib/wulfenitecad-nightly/wulfenitecad-cli"
     cat >"$NFPM_STAGE/usr/bin/$NFPM_CLI" <<'CLI_WRAPPER'
 #!/bin/sh
 # The Nightly CLI keeps its settings (plotter configurations, support) in the same channel folder
-# as the GUI. An explicitly empty CADCRAFT_CONFIG_DIR still means "no settings folder", and
+# as the GUI. An explicitly empty WULFENITECAD_CONFIG_DIR still means "no settings folder", and
 # --config-dir still wins.
 set -eu
-if [ "${CADCRAFT_CONFIG_DIR+x}" != x ]; then
+if [ "${WULFENITECAD_CONFIG_DIR+x}" != x ]; then
   profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.local/share}"
-  CADCRAFT_CONFIG_DIR="$profile_base/cadcraft-nightly"
-  export CADCRAFT_CONFIG_DIR
+  WULFENITECAD_CONFIG_DIR="$profile_base/cadcraft-nightly"
+  export WULFENITECAD_CONFIG_DIR
 fi
-exec /usr/lib/cadcraft-nightly/cadcraft-cli "$@"
+exec /usr/lib/wulfenitecad-nightly/wulfenitecad-cli "$@"
 CLI_WRAPPER
     chmod 755 "$NFPM_STAGE/usr/bin/$NFPM_CLI"
-    rm -f "$NFPM_STAGE/usr/bin/cadcraft-cli"
-    mv "$NFPM_STAGE/usr/share/doc/cadcraft" "$NFPM_STAGE/usr/share/doc/$NFPM_NAME"
-    sed -e "s#^Exec=cadcraft\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
-        -e "s|^TryExec=cadcraft$|TryExec=$NFPM_BIN|" \
+    rm -f "$NFPM_STAGE/usr/bin/wulfenitecad-cli"
+    mv "$NFPM_STAGE/usr/share/doc/wulfenitecad" "$NFPM_STAGE/usr/share/doc/$NFPM_NAME"
+    sed -e "s#^Exec=wulfenitecad\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
+        -e "s|^TryExec=wulfenitecad$|TryExec=$NFPM_BIN|" \
         -e "s|^Icon=$APP_ID$|Icon=$NIGHTLY_DESK_ID|" \
-        -e "s|^Name=CADCraft$|Name=CADCraft Nightly|" \
+        -e "s|^Name=WulfeniteCAD$|Name=WulfeniteCAD Nightly|" \
         -e '/^MimeType=/d' \
         "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop" >"$NFPM_STAGE/usr/share/applications/$NIGHTLY_DESK_ID.desktop"
     rm -f "$NFPM_STAGE/usr/share/applications/$APP_ID.desktop"
     sed -e "s|<id>$APP_ID</id>|<id>$NIGHTLY_DESK_ID</id>|g" \
-        -e "s|<name>CADCraft</name>|<name>CADCraft Nightly</name>|g" \
+        -e "s|<name>WulfeniteCAD</name>|<name>WulfeniteCAD Nightly</name>|g" \
         -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$NIGHTLY_DESK_ID.desktop</launchable>|g" \
         -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$NIGHTLY_DESK_ID</icon>|g" \
         -e "s|<binary>cadcraft</binary>|<binary>$NFPM_BIN</binary>|g" \
@@ -212,34 +212,34 @@ CLI_WRAPPER
     rm -f "$NFPM_STAGE/usr/share/metainfo/$APP_ID.metainfo.xml"
     rm -rf "$NFPM_STAGE/usr/share/mime"
     rm -rf "$NFPM_STAGE/usr/share/icons/hicolor"
-    NIGHTLY_ICON="$ROOT/assets/app-icon/cadcraft-nightly.png"
+    NIGHTLY_ICON="$ROOT/assets/app-icon/wulfenitecad-nightly.png"
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
     install -Dm644 "$NIGHTLY_ICON" \
       "$NFPM_STAGE/usr/share/icons/hicolor/256x256/apps/$NIGHTLY_DESK_ID.png"
     if [[ -d "$NFPM_STAGE/usr/share/man/man1" ]]; then
-      for man_file in "$NFPM_STAGE/usr/share/man/man1"/cadcraft-cli*.1; do
+      for man_file in "$NFPM_STAGE/usr/share/man/man1"/wulfenitecad-cli*.1; do
         [[ -f "$man_file" ]] || continue
         man_base="$(basename "$man_file")"
-        sed -e 's/cadcraft-cli/cadcraft-nightly-cli/g' -e 's/CADCRAFT-CLI/CADCRAFT-NIGHTLY-CLI/g' \
+        sed -e 's/wulfenitecad-cli/cadcraft-nightly-cli/g' -e 's/CADCRAFT-CLI/CADCRAFT-NIGHTLY-CLI/g' \
           "$man_file" >"$man_file.tmp"
-        mv "$man_file.tmp" "$NFPM_STAGE/usr/share/man/man1/${NFPM_CLI}${man_base#cadcraft-cli}"
+        mv "$man_file.tmp" "$NFPM_STAGE/usr/share/man/man1/${NFPM_CLI}${man_base#wulfenitecad-cli}"
         rm -f "$man_file"
       done
     fi
-    if [[ -f "$NFPM_STAGE/usr/share/bash-completion/completions/cadcraft-cli" ]]; then
-      sed -e 's/_cadcraft-cli/_cadcraft-nightly-cli/g' -e 's/cadcraft-cli/cadcraft-nightly-cli/g' \
-        "$NFPM_STAGE/usr/share/bash-completion/completions/cadcraft-cli" >"$NFPM_STAGE/usr/share/bash-completion/completions/$NFPM_CLI"
-      rm -f "$NFPM_STAGE/usr/share/bash-completion/completions/cadcraft-cli"
+    if [[ -f "$NFPM_STAGE/usr/share/bash-completion/completions/wulfenitecad-cli" ]]; then
+      sed -e 's/_wulfenitecad-cli/_cadcraft-nightly-cli/g' -e 's/wulfenitecad-cli/cadcraft-nightly-cli/g' \
+        "$NFPM_STAGE/usr/share/bash-completion/completions/wulfenitecad-cli" >"$NFPM_STAGE/usr/share/bash-completion/completions/$NFPM_CLI"
+      rm -f "$NFPM_STAGE/usr/share/bash-completion/completions/wulfenitecad-cli"
     fi
-    if [[ -f "$NFPM_STAGE/usr/share/zsh/site-functions/_cadcraft-cli" ]]; then
-      sed -e 's/_cadcraft-cli/_cadcraft-nightly-cli/g' -e 's/cadcraft-cli/cadcraft-nightly-cli/g' \
-        "$NFPM_STAGE/usr/share/zsh/site-functions/_cadcraft-cli" >"$NFPM_STAGE/usr/share/zsh/site-functions/_$NFPM_CLI"
-      rm -f "$NFPM_STAGE/usr/share/zsh/site-functions/_cadcraft-cli"
+    if [[ -f "$NFPM_STAGE/usr/share/zsh/site-functions/_wulfenitecad-cli" ]]; then
+      sed -e 's/_wulfenitecad-cli/_cadcraft-nightly-cli/g' -e 's/wulfenitecad-cli/cadcraft-nightly-cli/g' \
+        "$NFPM_STAGE/usr/share/zsh/site-functions/_wulfenitecad-cli" >"$NFPM_STAGE/usr/share/zsh/site-functions/_$NFPM_CLI"
+      rm -f "$NFPM_STAGE/usr/share/zsh/site-functions/_wulfenitecad-cli"
     fi
-    if [[ -f "$NFPM_STAGE/usr/share/fish/vendor_completions.d/cadcraft-cli.fish" ]]; then
-      sed -e 's/cadcraft-cli/cadcraft-nightly-cli/g' \
-        "$NFPM_STAGE/usr/share/fish/vendor_completions.d/cadcraft-cli.fish" >"$NFPM_STAGE/usr/share/fish/vendor_completions.d/$NFPM_CLI.fish"
-      rm -f "$NFPM_STAGE/usr/share/fish/vendor_completions.d/cadcraft-cli.fish"
+    if [[ -f "$NFPM_STAGE/usr/share/fish/vendor_completions.d/wulfenitecad-cli.fish" ]]; then
+      sed -e 's/wulfenitecad-cli/cadcraft-nightly-cli/g' \
+        "$NFPM_STAGE/usr/share/fish/vendor_completions.d/wulfenitecad-cli.fish" >"$NFPM_STAGE/usr/share/fish/vendor_completions.d/$NFPM_CLI.fish"
+      rm -f "$NFPM_STAGE/usr/share/fish/vendor_completions.d/wulfenitecad-cli.fish"
     fi
   fi
   # nfpm expands env vars in fields like `version` and `arch`, but not in `contents[].src`.
@@ -255,7 +255,7 @@ fi
 
 # ---- AppImage -----------------------------------------------------------------------------------
 if has appimage; then
-  APPDIR="$WORK/CADCraft.AppDir"
+  APPDIR="$WORK/WulfeniteCAD.AppDir"
   cp -R "$STAGE" "$APPDIR"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     APPIMAGE_ID="$APP_ID.nightly-v1"
@@ -268,34 +268,34 @@ APPDIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 case "${1-}" in
   # The Launcher already named the profile (its version query does too); never pass it twice. A
   # plain version query answers without touching any profile.
-  --launch-profile | --version | -V) exec "$APPDIR/usr/bin/cadcraft" "$@" ;;
+  --launch-profile | --version | -V) exec "$APPDIR/usr/bin/wulfenitecad" "$@" ;;
 esac
 profile_base="${XDG_DATA_HOME:-${HOME:?HOME is required}/.local/share}"
-exec "$APPDIR/usr/bin/cadcraft" \
+exec "$APPDIR/usr/bin/wulfenitecad" \
   --launch-profile nightly-v1 --profile-root "$profile_base/cadcraft-nightly" -- "$@"
 APPRUN
     chmod 755 "$APPDIR/AppRun"
     sed -e "s|^Icon=$APP_ID$|Icon=$APPIMAGE_ID|" \
-        -e "s|^Name=CADCraft$|Name=CADCraft Nightly|" \
+        -e "s|^Name=WulfeniteCAD$|Name=WulfeniteCAD Nightly|" \
         -e '/^MimeType=/d' \
         "$APPDIR/usr/share/applications/$APP_ID.desktop" >"$APPDIR/usr/share/applications/$APPIMAGE_ID.desktop"
     rm -f "$APPDIR/usr/share/applications/$APP_ID.desktop"
     cp "$APPDIR/usr/share/applications/$APPIMAGE_ID.desktop" "$APPDIR/$APPIMAGE_ID.desktop"
     sed -e "s|<id>$APP_ID</id>|<id>$APPIMAGE_ID</id>|g" \
-        -e "s|<name>CADCraft</name>|<name>CADCraft Nightly</name>|g" \
+        -e "s|<name>WulfeniteCAD</name>|<name>WulfeniteCAD Nightly</name>|g" \
         -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$APPIMAGE_ID.desktop</launchable>|g" \
         -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$APPIMAGE_ID</icon>|g" \
         "$APPDIR/usr/share/metainfo/$APP_ID.metainfo.xml" >"$APPDIR/usr/share/metainfo/$APPIMAGE_ID.metainfo.xml"
     rm -f "$APPDIR/usr/share/metainfo/$APP_ID.metainfo.xml"
     rm -rf "$APPDIR/usr/share/icons/hicolor"
-    NIGHTLY_ICON="$ROOT/assets/app-icon/cadcraft-nightly.png"
+    NIGHTLY_ICON="$ROOT/assets/app-icon/wulfenitecad-nightly.png"
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
     install -Dm644 "$NIGHTLY_ICON" \
       "$APPDIR/usr/share/icons/hicolor/256x256/apps/$APPIMAGE_ID.png"
     cp "$NIGHTLY_ICON" "$APPDIR/$APPIMAGE_ID.png"
     ln -s "$APPIMAGE_ID.png" "$APPDIR/.DirIcon"
   else
-    ln -s usr/bin/cadcraft "$APPDIR/AppRun"
+    ln -s usr/bin/wulfenitecad "$APPDIR/AppRun"
     cp "$HERE/$APP_ID.desktop" "$APPDIR/$APP_ID.desktop"
     cp "$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png" "$APPDIR/$APP_ID.png"
     ln -s "$APP_ID.png" "$APPDIR/.DirIcon"
@@ -320,7 +320,7 @@ APPRUN
   # fetch only the blocks that changed in a newer release, through the .zsync published next to
   # each AppImage on GitHub Releases. `latest` is the newest published release that is not a
   # pre-release. A fork's builds point at its own releases through GITHUB_REPOSITORY.
-  REPO="${GITHUB_REPOSITORY:-storytold/cadcraft}"
+  REPO="${GITHUB_REPOSITORY:-Tera-Tech-Group/wulfenitecad}"
   UPDATE_ARGS=()
   if [[ "$IS_NIGHTLY" = 0 ]]; then
     UPDATE_INFO="gh-releases-zsync|${REPO%%/*}|${REPO#*/}|latest|cadcraft-*-linux-$ARCH.AppImage.zsync"
@@ -344,9 +344,9 @@ APPRUN
 fi
 
 if [[ -z "${CROSS_TARGET:-}" ]]; then
-  "$STAGE/usr/bin/cadcraft-cli" --version
+  "$STAGE/usr/bin/wulfenitecad-cli" --version
 elif [[ -n "${EMULATOR:-}" ]]; then
-  "$EMULATOR" "$STAGE/usr/bin/cadcraft-cli" --version
+  "$EMULATOR" "$STAGE/usr/bin/wulfenitecad-cli" --version
 fi
 echo "==> done"
 ls -lh "$DIST"

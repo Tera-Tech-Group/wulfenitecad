@@ -20,10 +20,10 @@ HERE = Path(__file__).resolve().parent
 LINUX = HERE / "linux"
 PROFILE = "cadcraft-nightly"
 # The tar launcher is the canonical template, so its profile folder is the nightly package identity.
-TEMPLATE_IDENTITY = "ai.storyteller.cadcraft.nightly"
+TEMPLATE_IDENTITY = "studio.norite.wulfenitecad.nightly"
 RECORDER = '#!/bin/sh\nfor arg in "$@"; do printf "<%s>\\n" "$arg"; done\n'
 CONFIG_RECORDER = (
-    '#!/bin/sh\nprintf "config=%s\\n" "${CADCRAFT_CONFIG_DIR+<$CADCRAFT_CONFIG_DIR>}"\n'
+    '#!/bin/sh\nprintf "config=%s\\n" "${WULFENITECAD_CONFIG_DIR+<$WULFENITECAD_CONFIG_DIR>}"\n'
     'for arg in "$@"; do printf "<%s>\\n" "$arg"; done\n'
 )
 
@@ -90,7 +90,7 @@ class Launcher(unittest.TestCase):
 
     # -- the flat tar: the canonical shared launcher template -----------------------------------
     def template(self):
-        """The tar's launcher as the shared template renders it for this app: CADCraft Nightly's
+        """The tar's launcher as the shared template renders it for this app: WulfeniteCAD Nightly's
         package identity is its profile folder, and `cadcraft-bin` sits beside the script."""
         (self.root / "cadcraft-bin").write_text(RECORDER, encoding="utf-8")
         (self.root / "cadcraft-bin").chmod(0o755)
@@ -105,7 +105,7 @@ class Launcher(unittest.TestCase):
                       launcher.read_text(encoding="utf-8"))
         self.assertIn('target="$dir/cadcraft-bin"', launcher.read_text(encoding="utf-8"))
         self.assertIn('  --launch-profile) exec "$target" "$@" ;;', launcher.read_text(encoding="utf-8"))
-        self.assertIn('}/ai.storyteller.cadcraft.nightly"', launcher.read_text(encoding="utf-8"))
+        self.assertIn('}/studio.norite.wulfenitecad.nightly"', launcher.read_text(encoding="utf-8"))
 
     def test_the_plain_tar_launcher_starts_the_profile(self):
         command = self.template()
@@ -181,29 +181,29 @@ class Launcher(unittest.TestCase):
         self.assertIn("HOME", result.stderr)
 
     def test_the_arch_launcher_starts_the_profile(self):
-        (self.root / ".cadcraft-nightly").mkdir()
-        shutil.copy(self.real, self.root / ".cadcraft-nightly" / "cadcraft")
+        (self.root / ".wulfenitecad-nightly").mkdir()
+        shutil.copy(self.real, self.root / ".wulfenitecad-nightly" / "cadcraft")
         installed = self.launcher("cadcraft-nightly", (LINUX / "nightly-arch-launch.sh").read_text(encoding="utf-8"))
         self.assert_starts_the_profile(installed)
         self.assert_starts_the_profile(installed, {"XDG_DATA_HOME": str(self.root / "xdg with space")})
 
     def test_the_deb_and_rpm_wrapper_starts_the_profile(self):
-        generated = self.generated(LINUX / "package.sh", "WRAPPER", "/usr/lib/cadcraft-nightly/cadcraft", self.real)
+        generated = self.generated(LINUX / "package.sh", "WRAPPER", "/usr/lib/wulfenitecad-nightly/wulfenitecad", self.real)
         self.assert_starts_the_profile(generated)
         self.assert_starts_the_profile(generated, {"XDG_DATA_HOME": str(self.root / "xdg with space")})
 
     def test_the_appimage_apprun_starts_the_profile(self):
-        appdir = self.root / "CADCraft.AppDir"
+        appdir = self.root / "WulfeniteCAD.AppDir"
         (appdir / "usr/bin").mkdir(parents=True)
         shutil.copy(self.real, appdir / "usr/bin" / "cadcraft")
-        apprun = self.launcher("AppRun", heredoc(LINUX / "package.sh", "APPRUN", "$APPDIR/usr/bin/cadcraft"))
+        apprun = self.launcher("AppRun", heredoc(LINUX / "package.sh", "APPRUN", "$APPDIR/usr/bin/wulfenitecad"))
         shutil.move(str(apprun), str(appdir / "AppRun"))
         self.assert_starts_the_profile(appdir / "AppRun")
         self.assert_starts_the_profile(appdir / "AppRun", {"XDG_DATA_HOME": str(self.root / "xdg with space")})
 
     def test_the_nightly_cli_keeps_its_settings_in_the_profile(self):
-        body = heredoc(LINUX / "package.sh", "CLI_WRAPPER", "/usr/lib/cadcraft-nightly/cadcraft-cli")
-        cli = self.launcher("cadcraft-nightly-cli", body.replace("/usr/lib/cadcraft-nightly/cadcraft-cli", str(self.real)))
+        body = heredoc(LINUX / "package.sh", "CLI_WRAPPER", "/usr/lib/wulfenitecad-nightly/wulfenitecad-cli")
+        cli = self.launcher("cadcraft-nightly-cli", body.replace("/usr/lib/wulfenitecad-nightly/wulfenitecad-cli", str(self.real)))
         self.real.write_text(CONFIG_RECORDER, encoding="utf-8")
         self.real.chmod(0o755)
         # A downstream process sees the variable the CLI wrapper exported.
@@ -212,7 +212,7 @@ class Launcher(unittest.TestCase):
             if xdg is not None:
                 environment["XDG_DATA_HOME"] = xdg
             if config is not None:
-                environment["CADCRAFT_CONFIG_DIR"] = config
+                environment["WULFENITECAD_CONFIG_DIR"] = config
             result = subprocess.run([str(cli), *args], capture_output=True, text=True, env=environment, timeout=60)
             self.assertEqual(result.returncode, 0, result.stderr)
             lines = result.stdout.splitlines()
@@ -227,11 +227,11 @@ class Launcher(unittest.TestCase):
         self.assertEqual(recorded("run", config=str(self.root / "explicit"))[0], f"config=<{self.root}/explicit>")
 
     def test_the_flatpak_wrapper_starts_the_profile(self):
-        generated = self.generated(LINUX / "flatpak-bundle.sh", "WRAPPER", "/app/libexec/cadcraft", self.real)
+        generated = self.generated(LINUX / "flatpak-bundle.sh", "WRAPPER", "/app/libexec/wulfenitecad", self.real)
         # Inside the bundle XDG_DATA_HOME is the nightly app's own sandbox folder.
-        sandbox = self.home / ".var/app/ai.storyteller.cadcraft.nightly/data"
+        sandbox = self.home / ".var/app/studio.norite.wulfenitecad.nightly/data"
         self.assert_starts_the_profile(generated, {"XDG_DATA_HOME": str(sandbox)})
-        self.assert_starts_the_profile(generated, fallback=(".var", "app", "ai.storyteller.cadcraft.nightly", "data"))
+        self.assert_starts_the_profile(generated, fallback=(".var", "app", "studio.norite.wulfenitecad.nightly", "data"))
 
 
 if __name__ == "__main__":

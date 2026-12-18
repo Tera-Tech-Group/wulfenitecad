@@ -40,18 +40,18 @@ nightly_compile_gui() {
   nightly_refuse_signing_env
   (cd "$ROOT" && CADCRAFT_BUILD_CHANNEL=nightly-v1 CADCRAFT_VERSION="$VERSION" \
     cargo build --release --locked -p cadcraft --target "$NIGHTLY_RUST_TARGET")
-  NIGHTLY_GUI="$CARGO_TARGET_DIR/$NIGHTLY_RUST_TARGET/release/cadcraft"
+  NIGHTLY_GUI="$CARGO_TARGET_DIR/$NIGHTLY_RUST_TARGET/release/wulfenitecad"
   [[ -f "$NIGHTLY_GUI" && ! -L "$NIGHTLY_GUI" ]] || nightly_die 'the owned GUI build did not produce a regular executable'
   [[ "$(git -C "$ROOT" rev-parse HEAD)" == "$CADCRAFT_BUILD_SHA" && -z "$(git -C "$ROOT" status --porcelain)" ]] || nightly_die 'source changed during the build'
 }
 
-# The flavor prints exactly what it is -- `CADCraft <prepared version> (nightly-v1)` -- so the check
+# The flavor prints exactly what it is -- `WulfeniteCAD <prepared version> (nightly-v1)` -- so the check
 # compares that line, not a substring a stable binary could also print. The Launcher's query form is
 # answered from the same parse, before any root is validated, so it must leave the root uncreated.
 nightly_build_gui() {
   nightly_compile_gui
   local actual expected query_root
-  expected="CADCraft $VERSION (nightly-v1)"
+  expected="WulfeniteCAD $VERSION (nightly-v1)"
   actual="$("$NIGHTLY_GUI" --version)" || nightly_die 'side-effect-free nightly version verification failed'
   [[ "$actual" == "$expected" ]] || nightly_die "the built identity is not the prepared nightly: $actual"
   query_root="$NIGHTLY_WORK/launcher-query-profile"
