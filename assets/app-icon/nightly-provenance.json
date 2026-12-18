@@ -1,0 +1,23 @@
+{
+  "schema": "craft-nightly-icon-provenance/v1",
+  "app": "wulfenitecad",
+  "channel": "nightly-v1",
+  "source": {
+    "master": "assets/app-icon/wulfenitecad-1024.png",
+    "note": "The stable 1024 master is the approved Norite Wulfenite icon. Nightly files are derived from it, never upscaled."
+  },
+  "transform": {
+    "summary": "The Bone glyph is copied unchanged. Pixels near the Wulfenite badge #BD550F are scaled by 0.62 so the nightly badge is deeper.",
+    "background": {
+      "from": "#BD550F",
+      "to": "#753509",
+      "rule": "A pixel whose channel distance from the stable badge is at most 180 is scaled by 0.62; fully transparent pixels and the Bone glyph are left as they were."
+    }
+  },
+  "outputs": {
+    "wulfenitecad-nightly.png": "256 px PNG of the icon the Linux tar carries as wulfenitecad-nightly.png",
+    "wulfenitecad-nightly-1024.png": "the 1024 master the icns is generated from",
+    "wulfenitecad-nightly.ico": "16 through 256 px PNG entries for the Windows executable",
+    "wulfenitecad-nightly.icns": "PNG icns entries for the macOS bundle (CFBundleIconFile wulfenitecad-nightly)"
+  }
+}

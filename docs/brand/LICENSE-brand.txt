@@ -1,0 +1,10 @@
+Norite & WulfeniteCAD brand assets: license
+
+The Norite name, wordmark, seven-grain symbol, and WulfeniteCAD name and icon (the "Norite Marks"),
+including every file in this directory in every color, size and format, are trademarks of Norite.
+They are NOT open source and are not covered by the MIT OR Apache-2.0 source license in
+LICENSE-MIT / LICENSE-APACHE.
+
+Permission is granted to use the Norite Marks solely as part of official WulfeniteCAD and Norite
+Suite builds and documentation, unmodified and in accordance with the Norite brand guide.
+All other rights are reserved.

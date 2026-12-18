@@ -1,0 +1,56 @@
+{
+  "id": "wulfenitecad",
+  "name": "WulfeniteCAD",
+  "upgradeCode": "1B8ED96C-BED9-4166-9245-16763CBE636B",
+  "sources": [
+    "wulfenitecad.wxs"
+  ],
+  "icon": "assets/app-icon/wulfenitecad.ico",
+  "localization": [],
+  "extensions": [
+    "UI"
+  ],
+  "payloads": [
+    "wulfenitecad-cli.exe",
+    "wulfenitecad.exe"
+  ],
+  "registry": [
+    [
+      "-1",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\wulfenitecad.exe",
+      "",
+      "[#CadcraftExe]"
+    ],
+    [
+      "-1",
+      "Software\\Classes\\Applications\\wulfenitecad.exe\\shell\\open\\command",
+      "",
+      "\"[#CadcraftExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.dxf\\OpenWithProgids",
+      "WulfeniteCAD.Drawing",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\.dwg\\OpenWithProgids",
+      "WulfeniteCAD.Drawing",
+      ""
+    ],
+    [
+      "-1",
+      "Software\\Classes\\WulfeniteCAD.Drawing\\shell\\open\\command",
+      "",
+      "\"[#CadcraftExe]\" \"%1\""
+    ],
+    [
+      "-1",
+      "Software\\WulfeniteCAD",
+      "DesktopShortcut",
+      "1"
+    ]
+  ],
+  "mode": "dualScope"
+}
