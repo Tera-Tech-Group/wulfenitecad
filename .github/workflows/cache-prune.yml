@@ -1,10 +1,8 @@
 name: Cache prune
 
-# Keeps one rolling gate entry on main, so the repository stays within its 10 GB Actions cache
-# budget, where GitHub evicts entries a run still needs. Each main CI attempt's `cache warm` leg
-# saves a new rolling entry; this deletes the entry it replaced once the attempt ends. It runs once
-# after every attempt, re-runs of failed jobs and canceled runs included (craft-common-actions
-# actions/cache-prune).
+# After CI finishes on main, drop Actions cache entries that a newer entry of the same family
+# replaced. Keeps the repository inside its Actions cache budget. A failed pass warns; the next
+# run tries again.
 on:
   workflow_run:
     workflows: [CI]
@@ -28,7 +26,74 @@ jobs:
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
-      # A failed pass warns; the next run's prune deletes what it missed.
+
       - name: Prune replaced cache entries
-        uses: storytold/craft-common-actions/actions/cache-prune@fbffb606de3d4809dea44ae6a855c4a65288a533 # main
         continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRUNE_REF: refs/heads/main
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          token = os.environ["GH_TOKEN"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          ref = os.environ["PRUNE_REF"]
+          api = "https://api.github.com"
+
+          def request(method, url):
+              req = urllib.request.Request(url, method=method)
+              req.add_header("Authorization", f"Bearer {token}")
+              req.add_header("Accept", "application/vnd.github+json")
+              req.add_header("X-GitHub-Api-Version", "2022-11-28")
+              try:
+                  with urllib.request.urlopen(req) as response:
+                      body = response.read().decode()
+                      return response.status, json.loads(body) if body else {}
+              except urllib.error.HTTPError as error:
+                  detail = error.read().decode(errors="replace")
+                  raise SystemExit(f"::warning::{method} {url} failed ({error.code}): {detail[:300]}")
+
+          caches = []
+          page = 1
+          while True:
+              query = urllib.parse.urlencode({"ref": ref, "per_page": 100, "page": page})
+              status, payload = request("GET", f"{api}/repos/{repo}/actions/caches?{query}")
+              if status != 200:
+                  raise SystemExit(f"::warning::cache list returned {status}")
+              batch = payload.get("actions_caches", [])
+              caches.extend(batch)
+              if len(batch) < 100 or len(caches) >= payload.get("total_count", 0):
+                  break
+              page += 1
+
+          def family(key):
+              # rust-cache appends a content hash. Entries that share the prefix are one family.
+              return re.sub(r"-[0-9a-f]{8,}$", "", key)
+
+          newest = {}
+          for entry in caches:
+              if entry.get("ref") != ref:
+                  continue
+              group = family(entry["key"])
+              current = newest.get(group)
+              if current is None or entry["created_at"] > current["created_at"]:
+                  newest[group] = entry
+
+          deleted = 0
+          for entry in caches:
+              if entry.get("ref") != ref:
+                  continue
+              keeper = newest.get(family(entry["key"]))
+              if keeper is None or keeper["id"] == entry["id"]:
+                  continue
+              request("DELETE", f"{api}/repos/{repo}/actions/caches/{entry['id']}")
+              print(f"deleted {entry['key']}")
+              deleted += 1
+          print(f"kept {len(newest)} cache families, deleted {deleted}")
+          PY

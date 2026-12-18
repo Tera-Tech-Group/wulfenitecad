@@ -1,13 +1,14 @@
 # Evaluates the Nix flake (no build, about a minute): `nix build` / `nix develop` stop at evaluation
 # when Cargo.lock gains something nix/package.nix can't vendor, and nothing else would notice.
+# The second job checks that every git dependency comes from github.com/storytold.
 name: Nix
 
 on:
   push:
     branches: [main]
-    paths: ["flake.nix", "flake.lock", "nix/**", "Cargo.lock", ".github/workflows/nix.yml"]
+    paths: ["flake.nix", "flake.lock", "nix/**", "Cargo.lock", "Cargo.toml", ".cargo/**", ".github/workflows/nix.yml"]
   pull_request:
-    paths: ["flake.nix", "flake.lock", "nix/**", "Cargo.lock", ".github/workflows/nix.yml"]
+    paths: ["flake.nix", "flake.lock", "nix/**", "Cargo.lock", "Cargo.toml", ".cargo/**", ".github/workflows/nix.yml"]
   workflow_dispatch:
 
 permissions:
@@ -19,9 +20,88 @@ concurrency:
 
 jobs:
   nix:
-    # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements, security fixes, and build optimizations propagate without PR churn across all craftapp repos.
-    uses: storytold/craft-common-actions/.github/workflows/nix.yml@main
+    name: eval
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+
+      - name: Check flake evaluation
+        run: |
+          if [ -f flake.nix ]; then
+            nix flake check --no-build --all-systems
+          else
+            echo "No flake.nix present; skipping."
+          fi
 
   git-sources:
-    # Tracks @main so suite-wide CI fixes reach every app without a PR in each repository.
-    uses: storytold/craft-common-actions/.github/workflows/git-sources.yml@main
+    name: Git dependencies come from storytold
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.95.0
+
+      - name: Cargo.lock names only storytold git dependencies
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import tomllib
+          from pathlib import Path
+          root = Path(".")
+          problems = []
+          if not (root / "Cargo.lock").is_file():
+              problems.append("Cargo.lock is missing")
+          else:
+              prefix = "git+https://github.com/storytold/"
+              lock = tomllib.loads((root / "Cargo.lock").read_text(encoding="utf-8"))
+              outside = sorted({
+                  package["source"]
+                  for package in lock.get("package", [])
+                  if isinstance(package.get("source"), str)
+                  and package["source"].startswith("git+")
+                  and not package["source"].startswith(prefix)
+              })
+              problems.extend(f"git dependency outside github.com/storytold: {source}" for source in outside)
+          for name in (".cargo/config", ".cargo/config.toml"):
+              path = root / name
+              if not path.is_file():
+                  continue
+              config = tomllib.loads(path.read_text(encoding="utf-8"))
+              replaced = sorted(
+                  source_name
+                  for source_name, source in config.get("source", {}).items()
+                  if isinstance(source, dict) and "replace-with" in source
+              )
+              if replaced:
+                  problems.append(f"{name} replaces the source {', '.join(replaced)}")
+              if "patch" in config:
+                  problems.append(f"{name} patches dependencies ([patch])")
+              if "paths" in config:
+                  problems.append(f"{name} overrides dependencies with local paths")
+          for problem in problems:
+              print(f"::error::{problem}")
+          if problems:
+              raise SystemExit(1)
+          print("Git dependencies come from github.com/storytold")
+          PY
+          cargo metadata --locked --format-version 1 >/dev/null

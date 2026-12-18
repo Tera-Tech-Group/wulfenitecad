@@ -2,9 +2,8 @@
 # (GitHub has no FreeBSD runners). GPU tests skip themselves when the VM has no adapter.
 name: FreeBSD
 
-# The VM build is slow, so it runs nightly on main and on pushes to `release`, not on every pull
-# request: a drifted dependency still shows up within a day, and always before a release ships.
-# PRs that change the FreeBSD workflow or packaging itself still run it.
+# The VM build is slow, so it runs on pushes to `release` and when started by hand, not on every
+# pull request. PRs that change the FreeBSD workflow or packaging itself still run it.
 on:
   push:
     branches: [release]
@@ -24,7 +23,63 @@ permissions:
 
 jobs:
   freebsd:
-    # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements, security fixes, and build optimizations propagate without PR churn across all craftapp repos.
-    uses: storytold/craft-common-actions/.github/workflows/freebsd.yml@main
-    with:
-      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+    name: FreeBSD 15 x86_64 (build + test)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out craft-fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+
+      - name: Check out craft-i18n
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-i18n
+          ref: 9fa32aecf2759cd61bb216a958df68da619798f3
+          path: craft-i18n
+          persist-credentials: false
+
+      - name: Build and test in a FreeBSD VM
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: "15.1"
+          arch: x86_64
+          cpu: 2
+          mem: 10240
+          copyback: false
+          prepare: |
+            set -eu
+            if [ "$(uname -s)" = FreeBSD ]; then
+              if sysctl -n vfs.zfs.arc_max >/dev/null 2>&1; then
+                sysctl vfs.zfs.arc_max=1073741824 || echo "warning: could not cap the ZFS ARC"
+              fi
+              sysctl vm.pageout_oom_seq=120 || echo "warning: could not set vm.pageout_oom_seq"
+            fi
+            pkg install -y bash git curl pkgconf cmake-core python3 libxkbcommon wayland libX11 libXcursor libXrandr libXi libxcb mesa-libs vulkan-loader fontconfig freetype2
+            curl --proto '=https' --tlsv1.2 --proto-redir '=https' -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.95.0 --profile minimal
+          run: |
+            set -eu
+            . "$HOME/.cargo/env"
+            export CARGO_TERM_COLOR=always
+            export CARGO_INCREMENTAL=0
+            export CARGO_BUILD_JOBS=2
+            export CARGO_TARGET_DIR=/var/tmp/wulfenite-target
+            export CRAFT_FONTS_DIR="$PWD/craft-fonts"
+            export CRAFT_I18N_DIR="$PWD/craft-i18n"
+            export CRAFT_FONTS_REQUIRED=1
+            export CRAFT_I18N_REQUIRED=1
+            cargo test --workspace --locked --lib --bins --tests
+            bash packaging/freebsd/package.sh

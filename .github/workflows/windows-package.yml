@@ -25,7 +25,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
 
@@ -65,6 +65,8 @@ jobs:
           $tools = Join-Path $env:RUNNER_TEMP 'wulfenitecad-wix'
           dotnet tool install --tool-path $tools wix --version 5.0.2
           if ($LASTEXITCODE -ne 0) { throw 'WiX installation failed.' }
+          & (Join-Path $tools 'wix.exe') extension add -g WixToolset.UI.wixext/5.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'WiX UI extension installation failed.' }
           $tools >> $env:GITHUB_PATH
 
       - name: Build the unsigned x64 package
@@ -87,7 +89,8 @@ jobs:
           $msi = "dist/release/wulfenitecad-$version-windows-x64.msi"
           $zip = "dist/release/wulfenitecad-$version-windows-x64-portable.zip"
           foreach ($path in @($msi, $zip)) {
-            if (-not (Test-Path -LiteralPath $path)) { throw "missing $path" }
+            $item = Get-Item -LiteralPath $path
+            if ($item.Length -le 0) { throw "empty $path" }
           }
           $found = @(Get-ChildItem dist/release -File | Where-Object { $_.Extension -in '.msi', '.zip' })
           if ($found.Count -ne 2) { throw "expected exactly one MSI and one portable zip, found $($found.Name -join ', ')" }
@@ -102,3 +105,4 @@ jobs:
             ${{ env.msi }}
             ${{ env.zip }}
           if-no-files-found: error
+          retention-days: 7
