@@ -6,10 +6,11 @@ an asset file is missing from this table.
 
 **Policy (mandatory):** WulfeniteCAD contains **no Autodesk, Adobe or Avid iconography, images,
 artwork, fonts, hatch patterns, linetypes, templates or presets,** and no proprietary or trademarked
-ArtCraft assets. Third-party asset files in this repository are MIT or Apache-2.0 only. Screenshots
-of Autodesk software are never committed. Font files are not added here: shared fonts live in
-[storytold/craft-fonts](https://github.com/storytold/craft-fonts), an optional build input. Norite's
-own marks are the other allowed material: the files in `docs/brand/` and the WulfeniteCAD icon in
+ArtCraft assets. Third-party assets that remain are commercially usable open-source material:
+MIT, Apache-2.0, ISC (including Lucide icons), BSD, CC0, and SIL Open Font Licence 1.1 fonts.
+Screenshots of Autodesk software are never committed. Font files are not added here: shared fonts live in
+[storytold/craft-fonts](https://github.com/storytold/craft-fonts), an optional build input under OFL-1.1.
+Norite's own marks stay as well: the files in `docs/brand/` and the WulfeniteCAD icon in
 `assets/app-icon/` are Norite trademarks, not open source, used under `docs/brand/LICENSE-brand.txt`.
 
 Generated-in-code assets are listed here with their provenance and have no file to list:
@@ -75,7 +76,7 @@ Generated-in-code assets are listed here with their provenance and have no file 
 | `assets/app-icon/wulfenitecad-nightly.icns` | Norite | generated from `assets/app-icon/wulfenitecad-nightly-1024.png` | Norite trademark (`docs/brand/LICENSE-brand.txt`) | macOS nightly bundle icon (`CFBundleIconFile cadcraft-nightly`) |
 | `assets/app-icon/nightly-provenance.json` | WulfeniteCAD contributors | original work for this repository | MIT OR Apache-2.0 | The exact background transform that produced the nightly set |
 | `packaging/macos/dmg/background.svg` | @XusBadia | original work for this repository (2026-10-08), "WulfeniteCAD macOS DMG window background"; geometry only, plus `<image>` links to the WulfeniteCAD icon and the Norite wordmark (not copied into the file); no font outlines | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) for the geometry; the linked marks stay under `docs/brand/LICENSE-brand.txt` | Finder window background of the macOS DMG; `packaging/macos/dmg/generate.py` renders it to `background.tiff` (see `packaging/macos/dmg/README.md`) |
-| `packaging/macos/dmg/background.tiff` | @XusBadia | Rendered from `packaging/macos/dmg/background.svg` by `packaging/macos/dmg/generate.py` | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) for the geometry; embedded icon pixels are the Norite mark | 1x + 2x HiDPI TIFF for the macOS DMG window. Palette image, no embedded colour profile |
+| `packaging/macos/dmg/background.tiff` | @XusBadia | Rendered from `packaging/macos/dmg/background.svg` by `packaging/macos/dmg/generate.py` | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE`) for the geometry; embedded icon pixels are the Norite mark | 1x + 2x HiDPI TIFF for the macOS DMG window. The committed file has no ICC tag. Regenerating it embeds LittleCMS's built-in sRGB profile ("No copyright, use freely") |
 | `examples/apartment.dxf` | WulfeniteCAD contributors | sample drawing made with wulfenitecad-cli commands | MIT OR Apache-2.0 | Original |
 
 ## Interface translations
