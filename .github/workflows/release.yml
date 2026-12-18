@@ -1,5 +1,18 @@
 name: Release
 
+# Signed multi-platform release. A push to `release` builds, signs, and opens a draft GitHub
+# Release. workflow_dispatch with dry-run builds unsigned Windows packages and publishes nothing.
+#
+# Rust is installed with the upstream toolchain action. Shared suite workflows are not called:
+# they install Rust with an action that refuses to run on a private repository.
+#
+# Signing material is read from the `release` environment. Secret names:
+#   APPLE_CERTIFICATE, APPLE_CERTIFICATE_PASSWORD, KEYCHAIN_PASSWORD,
+#   APPLE_ID, APPLE_PASSWORD, APPLE_TEAM_ID,
+#   WINDOWS_CERTIFICATE, WINDOWS_CERTIFICATE_PASSWORD,
+#   AZURE_TENANT_ID, AZURE_CLIENT_ID, AZURE_CLIENT_SECRET,
+#   AZURE_SIGNING_ENDPOINT, AZURE_SIGNING_ACCOUNT, AZURE_CERT_PROFILE,
+#   LINUX_SIGNING_KEY
 on:
   push:
     branches: [release]
@@ -10,49 +23,725 @@ on:
         type: string
         default: ""
       dry-run:
-        description: "Build without signing or publishing a release"
+        description: "Unsigned Windows build. No signing, no other platforms, no GitHub Release"
         type: boolean
         default: false
 
 permissions:
-  contents: write
-  packages: write
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  credits:
-    permissions:
-      contents: read
-      pull-requests: read
-    uses: storytold/craft-common-actions/.github/workflows/refresh-contributors.yml@main
+  version:
+    name: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+      date: ${{ steps.version.outputs.date }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_VERSION}" ]; then
+            version="$INPUT_VERSION"
+          else
+            version="$(awk '
+              /^\[/ { in_pkg = ($0 == "[workspace.package]"); next }
+              in_pkg && $1 == "version" { gsub(/[" ]/, "", $3); print $3; exit }
+            ' Cargo.toml)"
+          fi
+          if ! printf '%s\n' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "::error::'$version' is not a version like 1.2.3 or 1.2.3-rc.1"
+            exit 1
+          fi
+          prerelease=false
+          case "$version" in
+            *-*) prerelease=true ;;
+          esac
+          {
+            echo "version=$version"
+            echo "prerelease=$prerelease"
+            echo "date=$(date -u +%Y-%m-%d)"
+          } >> "$GITHUB_OUTPUT"
+          echo "WulfeniteCAD $version (prerelease=$prerelease)" >> "$GITHUB_STEP_SUMMARY"
 
-  release:
-    needs: credits
-    # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements, security fixes, and build optimizations propagate without PR churn across all craftapp repos.
-    uses: storytold/craft-common-actions/.github/workflows/release.yml@main
-    with:
-      dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
-      app-name: wulfenitecad
-      app-title: WulfeniteCAD
-      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
-      version: ${{ inputs.version }}
-      contributors-artifact: ${{ needs.credits.outputs.artifact-name }}
-    secrets:
-      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-      KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
-      APPLE_ID: ${{ secrets.APPLE_ID }}
-      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
-      WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
-      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-      AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
-      AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
-      AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
-      AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
-      LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+  windows:
+    name: Windows ${{ matrix.arch }}
+    needs: version
+    timeout-minutes: 180
+    runs-on: ${{ matrix.runner }}
+    environment: ${{ !inputs.dry-run && github.ref == 'refs/heads/release' && 'release' || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, target: x86_64-pc-windows-msvc, runner: windows-latest }
+          - { arch: arm64, target: aarch64-pc-windows-msvc, runner: windows-11-arm }
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Require signing secrets on the release branch
+        if: github.ref == 'refs/heads/release' && !inputs.dry-run
+        shell: bash
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
+        run: |
+          set -euo pipefail
+          if [ -n "$WINDOWS_CERTIFICATE" ] && [ -n "$WINDOWS_CERTIFICATE_PASSWORD" ]; then
+            exit 0
+          fi
+          missing=""
+          for name in AZURE_TENANT_ID AZURE_CLIENT_ID AZURE_CLIENT_SECRET AZURE_SIGNING_ENDPOINT AZURE_SIGNING_ACCOUNT AZURE_CERT_PROFILE; do
+            if [ -z "${!name}" ]; then
+              missing="$missing $name"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Windows release builds must be signed with WINDOWS_CERTIFICATE and WINDOWS_CERTIFICATE_PASSWORD, or with every Azure Artifact Signing secret. Empty:$missing"
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out craft-fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+
+      - name: Check out craft-i18n
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-i18n
+          ref: 9fa32aecf2759cd61bb216a958df68da619798f3
+          path: craft-i18n
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.95.0
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: release-windows-${{ matrix.arch }}
+          save-if: ${{ !inputs.dry-run }}
+
+      - name: Apply version override
+        if: inputs.version != ''
+        shell: bash
+        run: cargo xtask version set "$VERSION"
+
+      - name: Install WiX 5.0.2
+        shell: pwsh
+        run: |
+          $tools = Join-Path $env:RUNNER_TEMP 'wulfenitecad-wix'
+          dotnet tool install --tool-path $tools wix --version 5.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'WiX installation failed.' }
+          & (Join-Path $tools 'wix.exe') extension add -g WixToolset.UI.wixext/5.0.2
+          if ($LASTEXITCODE -ne 0) { throw 'WiX UI extension installation failed.' }
+          $tools >> $env:GITHUB_PATH
+
+      - name: Build, sign, and package
+        shell: pwsh
+        env:
+          ARCH: ${{ matrix.arch }}
+          WINDOWS_CERTIFICATE: ${{ !inputs.dry-run && secrets.WINDOWS_CERTIFICATE || '' }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ !inputs.dry-run && secrets.WINDOWS_CERTIFICATE_PASSWORD || '' }}
+          AZURE_TENANT_ID: ${{ !inputs.dry-run && secrets.AZURE_TENANT_ID || '' }}
+          AZURE_CLIENT_ID: ${{ !inputs.dry-run && secrets.AZURE_CLIENT_ID || '' }}
+          AZURE_CLIENT_SECRET: ${{ !inputs.dry-run && secrets.AZURE_CLIENT_SECRET || '' }}
+          AZURE_SIGNING_ENDPOINT: ${{ !inputs.dry-run && secrets.AZURE_SIGNING_ENDPOINT || '' }}
+          AZURE_SIGNING_ACCOUNT: ${{ !inputs.dry-run && secrets.AZURE_SIGNING_ACCOUNT || '' }}
+          AZURE_CERT_PROFILE: ${{ !inputs.dry-run && secrets.AZURE_CERT_PROFILE || '' }}
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+          CRAFT_I18N_DIR: ${{ github.workspace }}/craft-i18n
+          CRAFT_I18N_REQUIRED: "1"
+          CADCRAFT_BUILD_SHA: ${{ github.sha }}
+          CADCRAFT_BUILD_DATE: ${{ needs.version.outputs.date }}
+          CADCRAFT_VERSION: ${{ needs.version.outputs.version }}
+          CADCRAFT_REQUIRE_WINRES: "1"
+        run: ./packaging/windows/package.ps1 -Arch $env:ARCH
+
+      - name: Require the signed or unsigned package files
+        shell: pwsh
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $msi = "dist/release/wulfenitecad-$env:VERSION-windows-$env:ARCH.msi"
+          $zip = "dist/release/wulfenitecad-$env:VERSION-windows-$env:ARCH-portable.zip"
+          foreach ($path in @($msi, $zip)) {
+            $item = Get-Item -LiteralPath $path
+            if ($item.Length -le 0) { throw "empty $path" }
+          }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-windows-${{ matrix.arch }}
+          path: dist/release/*
+          if-no-files-found: error
+
+  macos:
+    name: macOS universal
+    if: ${{ !inputs.dry-run }}
+    needs: version
+    timeout-minutes: 300
+    runs-on: macos-latest
+    environment: ${{ github.ref == 'refs/heads/release' && 'release' || '' }}
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Require signing and notarization secrets on the release branch
+        if: github.ref == 'refs/heads/release'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          missing=""
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD KEYCHAIN_PASSWORD APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!name}" ]; then
+              missing="$missing $name"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::macOS release builds must be signed and notarized. Empty:$missing"
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out craft-fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+
+      - name: Check out craft-i18n
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-i18n
+          ref: 9fa32aecf2759cd61bb216a958df68da619798f3
+          path: craft-i18n
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.95.0
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: release-macos-universal
+
+      - name: Apply version override
+        if: inputs.version != ''
+        run: cargo xtask version set "$VERSION"
+
+      - name: Import the Developer ID certificate
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: bash packaging/macos/import-cert.sh
+
+      - name: Build, sign, and notarize
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+          CRAFT_I18N_DIR: ${{ github.workspace }}/craft-i18n
+          CRAFT_I18N_REQUIRED: "1"
+          CADCRAFT_BUILD_SHA: ${{ github.sha }}
+          CADCRAFT_BUILD_DATE: ${{ needs.version.outputs.date }}
+          CADCRAFT_VERSION: ${{ needs.version.outputs.version }}
+        run: bash packaging/macos/package.sh --arch universal
+
+      - name: Require the disk image and CLI archive
+        run: |
+          set -euo pipefail
+          dmg="dist/release/cadcraft-${VERSION}-macos-universal.dmg"
+          zip="dist/release/wulfenitecad-cli-${VERSION}-macos-universal.zip"
+          for path in "$dmg" "$zip"; do
+            test -s "$path"
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-macos-universal
+          path: dist/release/*
+          if-no-files-found: error
+
+  linux:
+    name: Linux ${{ matrix.arch }}
+    if: ${{ !inputs.dry-run }}
+    needs: version
+    timeout-minutes: 180
+    runs-on: ${{ matrix.runner }}
+    environment: ${{ github.ref == 'refs/heads/release' && 'release' || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-22.04 }
+          - { arch: aarch64, runner: ubuntu-22.04-arm }
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      VERSION: ${{ needs.version.outputs.version }}
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - name: Require the Linux signing key on the release branch
+        if: github.ref == 'refs/heads/release'
+        env:
+          LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+        run: |
+          if [ -z "$LINUX_SIGNING_KEY" ]; then
+            echo "::error::LINUX_SIGNING_KEY is empty. Linux release packages must be signed."
+            exit 1
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check out craft-fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+
+      - name: Check out craft-i18n
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-i18n
+          ref: 9fa32aecf2759cd61bb216a958df68da619798f3
+          path: craft-i18n
+          persist-credentials: false
+
+      - name: Install native build libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev \
+            libxcursor-dev libxrandr-dev libxi-dev libfontconfig1-dev libfreetype-dev \
+            mesa-vulkan-drivers libgl1-mesa-dev desktop-file-utils appstream zsync rpm
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.95.0
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: release-linux-${{ matrix.arch }}
+
+      - name: Install nfpm 2.47.0
+        run: |
+          set -euo pipefail
+          case "$(uname -m)" in
+            x86_64) asset=nfpm_2.47.0_Linux_x86_64.tar.gz ;;
+            aarch64) asset=nfpm_2.47.0_Linux_arm64.tar.gz ;;
+            *) echo "::error::no nfpm build for $(uname -m)"; exit 1 ;;
+          esac
+          curl --proto '=https' --proto-redir '=https' -fsSL \
+            -o "$RUNNER_TEMP/nfpm.tar.gz" \
+            "https://github.com/goreleaser/nfpm/releases/download/v2.47.0/${asset}"
+          tar -xzf "$RUNNER_TEMP/nfpm.tar.gz" -C "$RUNNER_TEMP" nfpm
+          sudo install -m 0755 "$RUNNER_TEMP/nfpm" /usr/local/bin/nfpm
+          nfpm --version
+
+      - name: Apply version override
+        if: inputs.version != ''
+        run: cargo xtask version set "$VERSION"
+
+      - name: Build the Linux packages
+        env:
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+          CRAFT_I18N_DIR: ${{ github.workspace }}/craft-i18n
+          CRAFT_I18N_REQUIRED: "1"
+          CADCRAFT_BUILD_SHA: ${{ github.sha }}
+          CADCRAFT_BUILD_DATE: ${{ needs.version.outputs.date }}
+          CADCRAFT_VERSION: ${{ needs.version.outputs.version }}
+        run: bash packaging/linux/package.sh
+
+      - name: Sign RPM packages and detach-sign the other archives
+        env:
+          LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${LINUX_SIGNING_KEY}" ]; then
+            echo "LINUX_SIGNING_KEY is unset; leaving the Linux packages unsigned."
+            exit 0
+          fi
+          home="$RUNNER_TEMP/release-gnupg"
+          mkdir -p "$home"
+          chmod 700 "$home"
+          printf '%s\n' "$LINUX_SIGNING_KEY" | gpg --homedir "$home" --batch --quiet --import
+          fpr="$(gpg --homedir "$home" --batch --with-colons --list-secret-keys \
+            | awk -F: '$1 == "sec" || $1 == "ssb" { usable = ($2 !~ /[erd]/ && ($12 ~ /s/ || $12 ~ /S/)) } $1 == "fpr" && usable { f = $10 } END { print f }')"
+          if [ -z "$fpr" ]; then
+            echo "::error::LINUX_SIGNING_KEY has no secret key that can sign."
+            exit 1
+          fi
+          if ! printf 'check' | gpg --homedir "$home" --batch --pinentry-mode error --local-user "$fpr" --detach-sign -o /dev/null; then
+            echo "::error::LINUX_SIGNING_KEY cannot sign without a passphrase."
+            exit 1
+          fi
+          export GNUPGHOME="$home"
+          gpg --batch --armor --export "$fpr" >"$home/public.asc"
+          rpm --import "$home/public.asc"
+          gpg_bin="$(command -v gpg)"
+          shopt -s nullglob
+          rpms=(dist/release/*.rpm)
+          if [ "${#rpms[@]}" -eq 0 ]; then
+            echo "::error::no RPM packages to sign"
+            exit 1
+          fi
+          for pkg in "${rpms[@]}"; do
+            rpm --addsign \
+              --define "__gpg $gpg_bin" \
+              --define "_gpg_name $fpr" \
+              --define "_gpg_digest_algo sha256" \
+              "$pkg"
+            rpmkeys --checksig "$pkg" | grep -q "signatures OK"
+          done
+          for pkg in dist/release/*; do
+            case "$pkg" in
+              *.rpm|*.asc) continue ;;
+            esac
+            [ -f "$pkg" ] || continue
+            gpg --homedir "$home" --batch --pinentry-mode error --local-user "$fpr" \
+              --armor --detach-sign --output "$pkg.asc" "$pkg"
+          done
+
+      - name: Require the package set
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          base="dist/release/cadcraft-${VERSION}-linux-${ARCH}"
+          for path in "$base.deb" "$base.rpm" "$base.tar.gz" "$base.AppImage"; do
+            test -s "$path"
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-linux-${{ matrix.arch }}
+          path: dist/release/*
+          if-no-files-found: error
+
+  flatpak:
+    name: Flatpak ${{ matrix.arch }}
+    if: ${{ !cancelled() && !inputs.dry-run && needs.linux.result == 'success' }}
+    needs: [version, linux]
+    timeout-minutes: 90
+    runs-on: ${{ matrix.runner }}
+    environment: ${{ github.ref == 'refs/heads/release' && 'release' || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-22.04 }
+          - { arch: aarch64, runner: ubuntu-22.04-arm }
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-linux-${{ matrix.arch }}
+          path: dist/release
+      - name: Install Flatpak tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder librsvg2-common
+      - name: Build the Flatpak bundle
+        env:
+          CADCRAFT_VERSION: ${{ needs.version.outputs.version }}
+        run: bash packaging/linux/flatpak-bundle.sh
+      - name: Detach-sign the bundle
+        env:
+          LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          bundle="dist/release/cadcraft-${VERSION}-linux-${ARCH}.flatpak"
+          test -s "$bundle"
+          if [ -z "${LINUX_SIGNING_KEY}" ]; then
+            echo "LINUX_SIGNING_KEY is unset; leaving the Flatpak bundle unsigned."
+            exit 0
+          fi
+          home="$RUNNER_TEMP/release-gnupg"
+          mkdir -p "$home"
+          chmod 700 "$home"
+          printf '%s\n' "$LINUX_SIGNING_KEY" | gpg --homedir "$home" --batch --quiet --import
+          gpg --homedir "$home" --batch --pinentry-mode error --armor --detach-sign \
+            --output "$bundle.asc" "$bundle"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-flatpak-${{ matrix.arch }}
+          path: dist/release/*.flatpak*
+          if-no-files-found: error
+
+  web:
+    name: Web
+    if: ${{ !inputs.dry-run }}
+    needs: version
+    timeout-minutes: 90
+    runs-on: ubuntu-24.04
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-i18n
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-i18n
+          ref: 9fa32aecf2759cd61bb216a958df68da619798f3
+          path: craft-i18n
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.95.0
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: release-web
+      - name: Install trunk 0.21.14
+        run: |
+          set -euo pipefail
+          curl --proto '=https' --proto-redir '=https' -fsSL \
+            -o "$RUNNER_TEMP/trunk.tar.gz" \
+            https://github.com/trunk-rs/trunk/releases/download/v0.21.14/trunk-x86_64-unknown-linux-gnu.tar.gz
+          tar -xzf "$RUNNER_TEMP/trunk.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          "$RUNNER_TEMP/trunk" --version
+      - name: Apply version override
+        if: inputs.version != ''
+        run: cargo xtask version set "$VERSION"
+      - name: Build the web package
+        env:
+          CRAFT_I18N_DIR: ${{ github.workspace }}/craft-i18n
+          CRAFT_I18N_REQUIRED: "1"
+          CADCRAFT_BUILD_SHA: ${{ github.sha }}
+          CADCRAFT_BUILD_DATE: ${{ needs.version.outputs.date }}
+          CADCRAFT_VERSION: ${{ needs.version.outputs.version }}
+        run: bash packaging/web/package.sh
+      - name: Require the site archive
+        run: test -s "dist/release/cadcraft-web-${VERSION}.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-web
+          path: dist/release/*.zip
+          if-no-files-found: error
+
+  freebsd:
+    name: FreeBSD x86_64
+    if: ${{ !inputs.dry-run }}
+    needs: version
+    timeout-minutes: 180
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+      - name: Check out craft-i18n
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-i18n
+          ref: 9fa32aecf2759cd61bb216a958df68da619798f3
+          path: craft-i18n
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.95.0
+      - name: Apply version override
+        if: inputs.version != ''
+        run: cargo xtask version set "$VERSION"
+      - name: Package in a FreeBSD VM
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: "15.1"
+          arch: x86_64
+          cpu: 2
+          mem: 10240
+          copyback: true
+          envs: VERSION
+          prepare: |
+            set -eu
+            if [ "$(uname -s)" = FreeBSD ]; then
+              if sysctl -n vfs.zfs.arc_max >/dev/null 2>&1; then
+                sysctl vfs.zfs.arc_max=1073741824 || echo "warning: could not cap the ZFS ARC"
+              fi
+            fi
+            pkg install -y bash git curl pkgconf cmake-core python3 libxkbcommon wayland libX11 libXcursor libXrandr libXi libxcb mesa-libs vulkan-loader fontconfig freetype2
+            curl --proto '=https' --tlsv1.2 --proto-redir '=https' -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain 1.95.0 --profile minimal
+          run: |
+            set -eu
+            . "$HOME/.cargo/env"
+            export CARGO_TERM_COLOR=always
+            export CARGO_INCREMENTAL=0
+            export CARGO_TARGET_DIR=/var/tmp/wulfenite-target
+            export CRAFT_FONTS_DIR="$PWD/craft-fonts"
+            export CRAFT_I18N_DIR="$PWD/craft-i18n"
+            export CRAFT_FONTS_REQUIRED=1
+            export CRAFT_I18N_REQUIRED=1
+            export CADCRAFT_VERSION="$VERSION"
+            bash packaging/freebsd/package.sh
+      - name: Require the FreeBSD archive
+        run: test -s "dist/release/cadcraft-${VERSION}-freebsd-x86_64.tar.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-freebsd-x86_64
+          path: dist/release/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: Draft GitHub Release
+    if: ${{ !cancelled() && !inputs.dry-run && github.ref == 'refs/heads/release' && needs.version.result == 'success' && needs.windows.result == 'success' && needs.macos.result == 'success' && needs.linux.result == 'success' && needs.flatpak.result == 'success' && needs.web.result == 'success' && needs.freebsd.result == 'success' }}
+    needs: [version, windows, macos, linux, flatpak, web, freebsd]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          path: dist/artifacts
+      - name: Collect assets and sign the checksum list
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+          LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/release-assets"
+          mkdir -p "$stage"
+          find dist/artifacts -type f -exec cp -n {} "$stage/" \;
+          find "$stage" -type f -print | sort
+          (
+            cd "$stage"
+            sha256sum -- * > SHA256SUMS.txt
+          )
+          if [ -z "${LINUX_SIGNING_KEY}" ]; then
+            echo "::error::LINUX_SIGNING_KEY is empty, so SHA256SUMS.txt cannot be signed."
+            exit 1
+          fi
+          home="$RUNNER_TEMP/release-gnupg"
+          mkdir -p "$home"
+          chmod 700 "$home"
+          printf '%s\n' "$LINUX_SIGNING_KEY" | gpg --homedir "$home" --batch --quiet --import
+          gpg --homedir "$home" --batch --pinentry-mode error --armor --detach-sign \
+            --output "$stage/SHA256SUMS.txt.asc" "$stage/SHA256SUMS.txt"
+          echo "ASSETS=$stage" >> "$GITHUB_ENV"
+      - name: Open a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          tag="v${VERSION}"
+          title="WulfeniteCAD ${VERSION}"
+          notes="WulfeniteCAD ${VERSION}"
+          args=(release create "$tag" --draft --title "$title" --notes "$notes")
+          if [ "$PRERELEASE" = true ]; then
+            args+=(--prerelease)
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$ASSETS"/* --clobber
+          else
+            gh "${args[@]}" "$ASSETS"/*
+          fi
+          echo "Draft release ${tag} is ready." >> "$GITHUB_STEP_SUMMARY"

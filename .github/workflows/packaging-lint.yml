@@ -19,8 +19,92 @@ concurrency:
 
 jobs:
   lint:
-    # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements, security fixes, and build optimizations propagate without PR churn across all craftapp repos.
-    uses: storytold/craft-common-actions/.github/workflows/packaging-lint.yml@main
+    name: packaging lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install lint tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            shellcheck desktop-file-utils appstream libxml2-utils python3-yaml
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl --proto '=https' --proto-redir '=https' -fsSL -o "$archive" \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $archive" | sha256sum -c -
+          tar -xz -C "$RUNNER_TEMP" -f "$archive" actionlint
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+
+      - name: actionlint
+        run: actionlint -color
+
+      - name: shellcheck
+        run: |
+          set -euo pipefail
+          mapfile -d '' files < <(find packaging -type f -name '*.sh' -print0)
+          if [ -f packaging/linux/AppRun ]; then
+            files+=(packaging/linux/AppRun)
+          fi
+          if [ "${#files[@]}" -gt 0 ]; then
+            shellcheck "${files[@]}"
+          fi
+
+      - name: FreeBSD package layout (dry run)
+        run: bash packaging/freebsd/package.sh --dry-run
+
+      - name: XML, desktop entry, AppStream, Flatpak manifest
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          xml=(packaging/windows/*.wxs packaging/windows/*.wxl packaging/macos/*.plist* packaging/linux/*.xml*)
+          if [ "${#xml[@]}" -gt 0 ]; then
+            xmllint --noout "${xml[@]}"
+          fi
+          if compgen -G 'packaging/windows/*.wxs' > /dev/null; then
+            if grep -oE '<Icon Id="[^"]*"' packaging/windows/*.wxs | grep -vE '\.(ico|exe)"$'; then
+              echo "::error::Icon Id must end in .ico or .exe"
+              exit 1
+            fi
+            dupes="$(grep -oiE '(UpgradeCode|Guid)="[0-9A-F-]{36}"' packaging/windows/*.wxs | cut -d'"' -f2 | sort -f | uniq -di || true)"
+            if [ -n "$dupes" ]; then
+              echo "::error::duplicate GUID"
+              printf '%s\n' "$dupes"
+              exit 1
+            fi
+          fi
+          for df in packaging/linux/*.desktop; do
+            [ -f "$df" ] || continue
+            desktop-file-validate "$df"
+          done
+          for mi in packaging/linux/*.metainfo.xml.in; do
+            [ -f "$mi" ] || continue
+            base="$(basename "$mi" .in)"
+            sed -e 's/@VERSION@/0.0.0/' -e 's/@DATE@/2026-01-01/' "$mi" >"$RUNNER_TEMP/$base"
+            appstreamcli validate --no-net --explain "$RUNNER_TEMP/$base"
+          done
+          python3 - <<'PY'
+          import glob
+          import yaml
+          src_files = [f for f in glob.glob("packaging/linux/flatpak/*.yml") if not f.endswith(".bundle.yml")]
+          bundle_files = glob.glob("packaging/linux/flatpak/*.bundle.yml")
+          if src_files and bundle_files:
+              src = yaml.safe_load(open(src_files[0], encoding="utf-8"))
+              bundle = yaml.safe_load(open(bundle_files[0], encoding="utf-8"))
+              for key in ("runtime", "runtime-version", "sdk", "finish-args"):
+                  if key in src and key in bundle and src[key] != bundle[key]:
+                      raise SystemExit(f"Flatpak manifests disagree on {key}: {src[key]} vs {bundle[key]}")
+              print("Flatpak manifests ok")
+          PY
 
   windows-install-policy:
     timeout-minutes: 10
@@ -34,6 +118,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Parse the Windows packaging scripts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($f in Get-ChildItem packaging/windows/*.ps1) {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errors) | Out-Null
+            if ($errors) { $errors | ForEach-Object { Write-Output "::error file=$($f.Name)::$_" }; exit 1 }
+            Write-Output "ok $($f.Name)"
+          }
       - name: Install the pinned packaging toolchain
         shell: pwsh
         run: |
@@ -52,7 +146,7 @@ jobs:
 
   nightly-source-contract:
     name: Nightly source contracts (no build or signing)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: read
@@ -64,6 +158,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Install shellcheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends shellcheck
       - name: Check the nightly scripts without running them
         run: |
           for script in packaging/nightly-common.sh packaging/linux/nightly.sh packaging/macos/nightly.sh \

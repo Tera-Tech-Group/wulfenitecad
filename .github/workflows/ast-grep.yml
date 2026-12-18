@@ -1,5 +1,5 @@
 # Structural rules for the command-line code (RFC-0012): lint/ast-grep's rule tests, then a scan.
-# Seconds, no Rust build.
+# Seconds, no Rust build. ast-grep is installed from its release archive, not from a shared workflow.
 name: ast-grep
 
 on:
@@ -19,8 +19,38 @@ concurrency:
 
 jobs:
   scan:
-    # Tracked at @main like the other shared workflows.
-    uses: storytold/craft-common-actions/.github/workflows/ast-grep.yml@main
-    with:
-      config: lint/ast-grep/sgconfig.yml
-      paths: apps/wulfenitecad-cli/src apps/cadcraft/src/launch_args.rs apps/cadcraft/src/main.rs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install ast-grep 0.50.0
+        run: |
+          set -euo pipefail
+          zip="$RUNNER_TEMP/ast-grep.zip"
+          curl --proto '=https' --proto-redir '=https' -fsSL -o "$zip" \
+            https://github.com/ast-grep/ast-grep/releases/download/0.50.0/app-x86_64-unknown-linux-gnu.zip
+          echo "0fd3f489639abb8465a914b74b8779171577582318d8a940d00399f59dba81c5  $zip" | sha256sum -c -
+          bin="$RUNNER_TEMP/ast-grep-bin"
+          mkdir -p "$bin"
+          unzip -q -o "$zip" ast-grep -d "$bin"
+          echo "$bin" >> "$GITHUB_PATH"
+          "$bin/ast-grep" --version
+
+      - name: Rule tests and scan
+        run: |
+          set -euo pipefail
+          config=lint/ast-grep/sgconfig.yml
+          ast-grep test --config "$config" --skip-snapshot-tests
+          paths=(apps/wulfenitecad-cli/src apps/cadcraft/src/launch_args.rs apps/cadcraft/src/main.rs)
+          if ! ast-grep scan --config "$config" --format github -- "${paths[@]}"; then
+            ast-grep scan --config "$config" --report-style short -- "${paths[@]}" || true
+            exit 1
+          fi
