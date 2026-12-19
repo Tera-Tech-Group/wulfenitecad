@@ -240,14 +240,17 @@ mod tests {
         assert!(frame(&mut app, &ctx), "nothing is unsaved any more");
     }
 
-    /// The startup check runs only where the host enabled it and the user did not turn it off;
-    /// the choice is kept in the profile and set through the OPTIONS JSON form.
+    /// The startup check runs only where the host enabled it and the user turned it on.
+    /// The choice starts off, is kept in the profile, and is set through the OPTIONS JSON form.
     #[test]
     fn the_startup_check_can_be_turned_off() {
         let mut app = CadApp::new(cadcraft_engine::Session::new(), crate::Services::default());
         assert!(!checks_at_start(&app), "tests and the web never check");
         app.enable_update_check();
-        assert!(checks_at_start(&app), "on by default");
+        assert!(!checks_at_start(&app), "off until the user turns it on");
+        let r = app.run("options", serde_json::json!({ "checkUpdatesAtStart": true })).unwrap();
+        assert_eq!(r["checkUpdatesAtStart"], true);
+        assert!(checks_at_start(&app));
         let r = app.run("options", serde_json::json!({ "checkUpdatesAtStart": false })).unwrap();
         assert_eq!(r["checkUpdatesAtStart"], false);
         assert!(!checks_at_start(&app));
@@ -258,8 +261,9 @@ mod tests {
         next.enable_update_check();
         next.load_profile(&profile);
         assert!(!checks_at_start(&next));
-        // Reset to Defaults turns it back on.
+        // Reset to Defaults turns it back off.
+        app.run("options", serde_json::json!({ "checkUpdatesAtStart": true })).unwrap();
         app.run("options", serde_json::json!({ "reset": true })).unwrap();
-        assert!(checks_at_start(&app));
+        assert!(!checks_at_start(&app));
     }
 }

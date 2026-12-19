@@ -5,9 +5,9 @@ name: ast-grep
 on:
   push:
     branches: [main]
-    paths: ["lint/ast-grep/**", "apps/wulfenitecad-cli/src/**", "apps/cadcraft/src/launch_args.rs", "apps/cadcraft/src/main.rs", ".github/workflows/ast-grep.yml"]
+    paths: ["lint/ast-grep/**", "apps/cadcraft-cli/src/**", "apps/cadcraft/src/launch_args.rs", "apps/cadcraft/src/main.rs", ".github/workflows/ast-grep.yml"]
   pull_request:
-    paths: ["lint/ast-grep/**", "apps/wulfenitecad-cli/src/**", "apps/cadcraft/src/launch_args.rs", "apps/cadcraft/src/main.rs", ".github/workflows/ast-grep.yml"]
+    paths: ["lint/ast-grep/**", "apps/cadcraft-cli/src/**", "apps/cadcraft/src/launch_args.rs", "apps/cadcraft/src/main.rs", ".github/workflows/ast-grep.yml"]
   workflow_dispatch:
 
 permissions:
@@ -49,7 +49,7 @@ jobs:
           set -euo pipefail
           config=lint/ast-grep/sgconfig.yml
           ast-grep test --config "$config" --skip-snapshot-tests
-          paths=(apps/wulfenitecad-cli/src apps/cadcraft/src/launch_args.rs apps/cadcraft/src/main.rs)
+          paths=(apps/cadcraft-cli/src apps/cadcraft/src/launch_args.rs apps/cadcraft/src/main.rs)
           if ! ast-grep scan --config "$config" --format github -- "${paths[@]}"; then
             ast-grep scan --config "$config" --report-style short -- "${paths[@]}" || true
             exit 1
